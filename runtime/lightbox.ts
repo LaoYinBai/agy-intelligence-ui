@@ -1,3 +1,4 @@
+import { postHostBridge } from "./bridge-token";
 import {
   copyToClipboard,
   showFloatingToast,
@@ -64,7 +65,11 @@ function fetchImageViaBridge(url: string): Promise<string | null> {
     });
 
     try {
-      window.__agyIntelBridge?.(JSON.stringify({ action: "fetch-image", reqId, url }));
+      if (!postHostBridge({ action: "fetch-image", reqId, url })) {
+        window.clearTimeout(timer);
+        reqResolvers.delete(reqId);
+        finish(null);
+      }
     } catch {
       window.clearTimeout(timer);
       reqResolvers.delete(reqId);

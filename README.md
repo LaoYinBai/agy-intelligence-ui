@@ -8,7 +8,7 @@
 
 > Antigravity-native frameless streaming Intelligence UI (OpenUI Lang), verified web photo galleries & lightbox, zero-key Google Maps embed, native file/image right-click menu & user Markdown auto-render.
 
-[![Version](https://img.shields.io/badge/version-2.4.0-8b5cf6?style=flat-square)](https://github.com/LaoYinBai/agy-intelligence-ui/releases)
+[![Version](https://img.shields.io/badge/version-2.4.1-8b5cf6?style=flat-square)](https://github.com/LaoYinBai/agy-intelligence-ui/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-22c55e?style=flat-square)](./LICENSE)
 [![Node.js >= 22](https://img.shields.io/badge/node-%3E%3D22-38bdf8?style=flat-square)](https://nodejs.org/)
 [![Antigravity 2.x](https://img.shields.io/badge/Google%20Antigravity-2.x-a78bfa?style=flat-square)](#)
@@ -28,7 +28,7 @@
 | :--- | :--- | :--- |
 | **1. 无感流式 Intelligence UI** | 告别 800px 限高小窗口、内部滚动条与厚重外框 | 模型在正常 Markdown 正文中直接穿插输出 ```` ```openui ````，边生成边平滑生长（骨架占位 + 高度高水位锁防跳动），**零插件外框、零水印、零底部工具栏**；右键任意组件即可查看/复制源码 |
 | **2. 联网实景画廊 + 灯箱 + TUN 直连** | 内置搜索只给文字不给图，外链易裂图或绕代理卡灰框 | 内置免 Key `search_images` 工具（支持 6 路并发搜图、自动过滤水印图库域名与 HTTP 存活校验）；提供 `PhotoGrid`（2×2 画廊）与 `PhotoCollage`（1+2 杂志拼贴墙）；**所有图片统一经本机 Node 通道交由系统/虚拟网卡（TUN）智能分流秒出**，支持全屏灯箱翻页与**右键直接复制图片 / 链接 / 另存** |
-| **3. 免 Key Google Maps 交互地图** | 旅游攻略、路线与地标定位只能干看纯文字 | 内置 `MapView` 组件，免 API Key 直接在对话流内嵌可缩放拖拽的 Google Maps，**深色模式下路线图自动暗黑适配**，一键切换 **地图 / 卫星实景** 或外链跳转，并可与 `$变量` 联动切换地标 |
+| **3. 免 Key Google Maps 交互地图** | 旅游攻略、路线与地标定位只能干看纯文字 | 内置 `MapView` 组件，免 API Key 直接在对话流内嵌可缩放拖拽的 Google Maps（地点查询发往 Google Maps 服务），**深色模式下路线图自动暗黑适配**，一键切换 **地图 / 卫星实景** 或外链跳转，并可与 `$变量` 联动切换地标 |
 | **4. 聊天区文件右键增强** | 对话里点文件只能进编辑器，不方便直接打开或定位 | 在任意文件引用胶囊、`file:///` 链接或本地绝对路径上右键，弹出原生主题菜单：**用默认应用打开** / **打开文件所在位置** / **复制完整路径** |
 | **5. 用户消息 Markdown 自动渲染** | 自己发给 AI 的长篇 Markdown 需求/笔记只显示纯源码 | 自动识别并原地渲染标题、表格、代码块、列表与引用；普通短句零打扰；气泡右上角提供悬停浮现的极简 **`源码 / MD`** 切换 |
 
@@ -190,12 +190,15 @@ node scripts/install.mjs
 
 ---
 
-## 🛡️ 设计哲学（为什么不卡电脑、不怕更新）
+## 🛡️ 安全边界与设计哲学（为什么不卡电脑、不改安装包）
 
 - **100% 继承 Antigravity 宿主主题**：所有卡片、图表、右键菜单、灯箱与 Markdown 样式直连 `--background`、`--foreground`、`--primary`、`--card`、`--card-border`、`--secondary`、`--muted-foreground`、`--glass-shadow`、`--font-sans`，浅色 / 深色 / 自定义色板无缝贴合。
-- **零 `app.asar` 补丁**：完全不触碰官方安装包与数字签名，Antigravity 自动更新永久不失效。
-- **零开机自启 / 零常驻轮询**：完全复用 Antigravity 自身托管的 MCP 进程（随客户端启动、关闭即销毁）；DOM 监听为纯事件驱动 `MutationObserver`（空闲 CPU 占用为 **0%**），绝不调用 `powershell.exe` / `tasklist` / WMI，不惊动 Windows Defender。
-- **零额外本地监听端口**：文件打开/定位与图片本机分流拉取均走 CDP 原生 `Runtime.addBinding` 双向通道；图片代理内置严格 SSRF 内网地址拦截与 3 MB 体积硬上限；文件操作校验路径存在后直调系统管理器（Windows 直调 `explorer.exe`，绝不经过 `cmd.exe`）。
+- **零 `app.asar` 补丁**：不修改官方安装包与数字签名，常规版本更新不会覆盖插件（仅当宿主内部 DOM 结构大改时需随插件同步更新选择器）。
+- **DOM 事件驱动 + 轻量本地发现**：复用 Antigravity 自身托管的 MCP 进程（随客户端启动、关闭即销毁）；DOM 监听为纯事件驱动 `MutationObserver`（空闲 CPU 占用 **0%**），仅每 6 秒做一次本地 loopback CDP 窗口发现（零子进程、零 `powershell.exe`/WMI 轮询），并在切换对话时自动回收断连的 React Root。
+- **严格权限隔离与 SSRF 防护**：
+  - **CDP Origin 白名单 + 随机会话 Token**：仅向受信任的本机 Antigravity 宿主页面（`127.0.0.1` / `localhost` / `vscode-file:`）注入桥接，拒绝一切外部 `https://` 网页目标；每次注入附带随机 24 字节闭包 Token 校验；
+  - **文件操作安全降级**：高危可执行后缀（`.exe/.bat/.cmd/.ps1/.vbs/.lnk/.sh` 等）禁止直接执行，自动降级为打开所在目录高亮选中（Windows 直调 `explorer.exe`，绝不经 `cmd.exe`）；
+  - **图片代理逐跳防 SSRF + 3 MB 流式硬截断**：手动跟随重定向（最多 3 跳），每跳经 DNS 解析校验所有 IP 均非内网/回环/保留段，并通过流式读取在超 3 MB 时立即中止连接，不缓冲超大响应。
 
 ---
 

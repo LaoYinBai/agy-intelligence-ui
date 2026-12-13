@@ -1,8 +1,10 @@
+import crypto from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { spawn } from "node:child_process";
 import { fetchImageAsDataUrl } from "./image-search.js";
+import { isDangerousExecutablePath, isTrustedAntigravityTargetUrl } from "./security.js";
 
 interface DevToolsTarget {
   id: string;
@@ -69,14 +71,19 @@ function handleSafeFileAction(action: string, rawPath: string): void {
   const resolved = path.resolve(rawPath.trim());
   if (!fs.existsSync(resolved)) return;
 
+  // Never directly execute potentially dangerous scripts/binaries via OS default handler;
+  // downgrade `open` -> `reveal` (highlight in Explorer/Finder) for safety.
+  const effectiveAction =
+    action === "open" && isDangerousExecutablePath(resolved) ? "reveal" : action;
+
   const opts = { detached: true, stdio: "ignore" as const, windowsHide: true };
 
   if (process.platform === "win32") {
-    if (action === "reveal") {
+    if (effectiveAction === "reveal") {
       // Pass `/select,"<path>"` cleanly without invoking cmd.exe
       const child = spawn("explorer.exe", [`/select,${resolved}`], opts);
       child.unref();
-    } else if (action === "open") {
+    } else if (effectiveAction === "open") {
       const child = spawn("explorer.exe", [resolved], opts);
       child.unref();
     }
@@ -84,7 +91,7 @@ function handleSafeFileAction(action: string, rawPath: string): void {
   }
 
   if (process.platform === "darwin") {
-    const args = action === "reveal" ? ["-R", resolved] : [resolved];
+    const args = effectiveAction === "reveal" ? ["-R", resolved] : [resolved];
     const child = spawn("open", args, opts);
     child.unref();
     return;
@@ -92,7 +99,9 @@ function handleSafeFileAction(action: string, rawPath: string): void {
 
   // Linux
   const target =
-    action === "reveal" && fs.statSync(resolved).isFile() ? path.dirname(resolved) : resolved;
+    effectiveAction === "reveal" && fs.statSync(resolved).isFile()
+      ? path.dirname(resolved)
+      : resolved;
   const child = spawn("xdg-open", [target], opts);
   child.unref();
 }
@@ -147,6 +156,9 @@ export function startCdpBridge(resolveRuntimeJsPath: () => string): () => void {
       ws.send(JSON.stringify({ id, method, params }));
     };
 
+    const bridgeToken = crypto.randomBytes(24).toString("hex");
+    const wrappedScript = `window.__AGY_INTEL_BRIDGE_TOKEN__=${JSON.stringify(bridgeToken)};\n${scriptSource}`;
+
     ws.addEventListener("open", () => {
       if (stopped) {
         session.close();
@@ -155,9 +167,9 @@ export function startCdpBridge(resolveRuntimeJsPath: () => string): () => void {
       send("Runtime.enable");
       send("Page.enable");
       send("Runtime.addBinding", { name: "__agyIntelBridge" });
-      send("Page.addScriptToEvaluateOnNewDocument", { source: scriptSource });
+      send("Page.addScriptToEvaluateOnNewDocument", { source: wrappedScript });
       send("Runtime.evaluate", {
-        expression: scriptSource,
+        expression: wrappedScript,
         awaitPromise: false,
         returnByValue: false,
       });
@@ -172,10 +184,13 @@ export function startCdpBridge(resolveRuntimeJsPath: () => string): () => void {
           typeof msg.params?.payload === "string"
         ) {
           const payload = JSON.parse(msg.params.payload);
-          if (payload && (payload.action === "open" || payload.action === "reveal")) {
+          // Defense-in-depth: verify per-session random bridge token on every call
+          if (!payload || typeof payload.token !== "string" || payload.token !== bridgeToken) {
+            return;
+          }
+          if (payload.action === "open" || payload.action === "reveal") {
             handleSafeFileAction(payload.action, payload.path);
           } else if (
-            payload &&
             payload.action === "fetch-image" &&
             typeof payload.reqId === "string" &&
             typeof payload.url === "string"
@@ -231,8 +246,7 @@ export function startCdpBridge(resolveRuntimeJsPath: () => string): () => void {
             t.type === "page" &&
             t.webSocketDebuggerUrl &&
             t.url &&
-            !t.url.startsWith("devtools://") &&
-            !t.url.startsWith("data:")
+            isTrustedAntigravityTargetUrl(t.url)
           ) {
             seenIds.add(t.id);
             if (!attached.has(t.id)) {

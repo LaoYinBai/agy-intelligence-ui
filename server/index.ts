@@ -48,7 +48,7 @@ function readAppHtml(): string {
 const server = new Server(
   {
     name: "agy-intelligence-ui",
-    version: "2.4.0",
+    version: "2.4.1",
   },
   {
     capabilities: {

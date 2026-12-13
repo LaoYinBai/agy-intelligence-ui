@@ -247,6 +247,20 @@ function findOpenUICodeBlocks(): Array<{ pre: HTMLElement; container: HTMLElemen
 }
 
 export function scanOpenUIBlocks(themeMode?: "light" | "dark") {
+  // Prune detached React roots (e.g. after conversation switches or DOM virtualization)
+  for (const entry of Array.from(allOpenUIBlocks)) {
+    if (!entry.mountEl.isConnected || !entry.sourceContainer.isConnected) {
+      try {
+        if (entry.settleTimer !== null) window.clearTimeout(entry.settleTimer);
+        entry.root.unmount();
+        entry.mountEl.remove();
+      } catch {
+        // ignore
+      }
+      allOpenUIBlocks.delete(entry);
+    }
+  }
+
   const mode = themeMode ?? detectAntigravityMode();
   const candidates = findOpenUICodeBlocks();
 

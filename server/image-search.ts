@@ -1,3 +1,10 @@
+import {
+  parseSafeHttpUrl,
+  readResponseStreamWithLimit,
+  validatePublicUrlWithDns,
+  type LookupFn,
+} from "./security.js";
+
 export interface ImageSearchResult {
   url: string;
   fallbackUrl?: string;
@@ -61,50 +68,6 @@ function isWatermarkCandidate(url: string, pageUrl?: string, title?: string): bo
     return true;
   }
   return false;
-}
-
-function isPrivateOrUnsafeHost(hostname: string): boolean {
-  const h = hostname.toLowerCase().replace(/^\[|\]$/g, "");
-  if (
-    h === "localhost" ||
-    h === "::1" ||
-    h === "0.0.0.0" ||
-    h.endsWith(".local") ||
-    h.endsWith(".internal") ||
-    h.endsWith(".localhost")
-  ) {
-    return true;
-  }
-  // IPv4 private / loopback / link-local
-  const m = h.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
-  if (m) {
-    const [a, b] = [Number(m[1]), Number(m[2])];
-    if (
-      a === 10 ||
-      a === 127 ||
-      a === 0 ||
-      (a === 169 && b === 254) ||
-      (a === 172 && b >= 16 && b <= 31) ||
-      (a === 192 && b === 168) ||
-      (a === 100 && b >= 64 && b <= 127)
-    ) {
-      return true;
-    }
-  }
-  // IPv6 ULA / link-local
-  if (/^(fc|fd|fe8|fe9|fea|feb)/i.test(h)) return true;
-  return false;
-}
-
-function parseSafeHttpUrl(rawUrl: string): URL | null {
-  try {
-    const u = new URL(rawUrl.trim());
-    if (u.protocol !== "https:" && u.protocol !== "http:") return null;
-    if (isPrivateOrUnsafeHost(u.hostname)) return null;
-    return u;
-  } catch {
-    return null;
-  }
 }
 
 interface RawCandidate {
@@ -232,29 +195,74 @@ async function queryWikimediaImages(query: string): Promise<RawCandidate[]> {
   }
 }
 
-async function verifyImageReachable(url: string): Promise<boolean> {
-  const parsed = parseSafeHttpUrl(url);
-  if (!parsed) return false;
-  try {
-    let res = await fetch(parsed.href, {
-      method: "HEAD",
-      redirect: "follow",
-      headers: { "User-Agent": BROWSER_UA },
-      signal: AbortSignal.timeout(2200),
-    });
-    if (res.status === 405 || res.status === 403) {
-      res = await fetch(parsed.href, {
-        method: "GET",
-        redirect: "follow",
-        headers: {
-          "User-Agent": BROWSER_UA,
-          Range: "bytes=0-127",
-          Referer: `${parsed.origin}/`,
-        },
-        signal: AbortSignal.timeout(2400),
-      });
-      res.body?.cancel?.().catch(() => {});
+const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308]);
+const MAX_REDIRECT_HOPS = 3;
+
+export async function fetchWithSafeRedirects(
+  rawUrl: string,
+  init: {
+    method: "GET" | "HEAD";
+    headers?: Record<string, string>;
+    timeoutMs: number;
+    lookupFn?: LookupFn;
+  }
+): Promise<{ res: Response; finalUrl: URL } | null> {
+  let currentHref = rawUrl;
+  for (let hop = 0; hop <= MAX_REDIRECT_HOPS; hop++) {
+    const validated = await validatePublicUrlWithDns(currentHref, init.lookupFn);
+    if (!validated) return null;
+
+    const headers: Record<string, string> = {
+      "User-Agent": BROWSER_UA,
+      ...(init.headers || {}),
+    };
+    if (!headers.Referer) {
+      headers.Referer = `${validated.origin}/`;
     }
+
+    const res = await fetch(validated.href, {
+      method: init.method,
+      redirect: "manual",
+      headers,
+      signal: AbortSignal.timeout(init.timeoutMs),
+    });
+
+    if (REDIRECT_STATUSES.has(res.status)) {
+      res.body?.cancel?.().catch(() => {});
+      const loc = res.headers.get("location");
+      if (!loc || hop === MAX_REDIRECT_HOPS) return null;
+      try {
+        currentHref = new URL(loc, validated.href).href;
+      } catch {
+        return null;
+      }
+      continue;
+    }
+
+    return { res, finalUrl: validated };
+  }
+  return null;
+}
+
+async function verifyImageReachable(url: string): Promise<boolean> {
+  try {
+    let result = await fetchWithSafeRedirects(url, {
+      method: "HEAD",
+      timeoutMs: 2200,
+    });
+    if (!result) return false;
+    let { res } = result;
+    if (res.status === 405 || res.status === 403) {
+      res.body?.cancel?.().catch(() => {});
+      result = await fetchWithSafeRedirects(url, {
+        method: "GET",
+        headers: { Range: "bytes=0-127" },
+        timeoutMs: 2400,
+      });
+      if (!result) return false;
+      res = result.res;
+    }
+    res.body?.cancel?.().catch(() => {});
     if (!res.ok && res.status !== 206) return false;
     const ct = (res.headers.get("content-type") || "").toLowerCase();
     return ct.startsWith("image/") || ct === "application/octet-stream";
@@ -332,32 +340,38 @@ export async function searchImages(query: string, count = 4): Promise<ImageSearc
   return verified;
 }
 
-const MAX_PROXY_BYTES = 3 * 1024 * 1024; // 3 MB hard cap
+export const MAX_PROXY_BYTES = 3 * 1024 * 1024; // 3 MB hard streaming cap
 
-export async function fetchImageAsDataUrl(rawUrl: string): Promise<string | null> {
-  const parsed = parseSafeHttpUrl(rawUrl);
-  if (!parsed) return null;
+export async function fetchImageAsDataUrl(
+  rawUrl: string,
+  options?: { maxBytes?: number; timeoutMs?: number; lookupFn?: LookupFn }
+): Promise<string | null> {
+  const maxBytes = options?.maxBytes ?? MAX_PROXY_BYTES;
+  const timeoutMs = options?.timeoutMs ?? 3800;
   try {
-    const res = await fetch(parsed.href, {
+    const result = await fetchWithSafeRedirects(rawUrl, {
       method: "GET",
-      redirect: "follow",
       headers: {
-        "User-Agent": BROWSER_UA,
         Accept: "image/avif,image/webp,image/apng,image/*,*/*;q=0.8",
-        Referer: `${parsed.origin}/`,
       },
-      signal: AbortSignal.timeout(3800),
+      timeoutMs,
+      lookupFn: options?.lookupFn,
     });
-    if (!res.ok) return null;
+    if (!result) return null;
+    const { res } = result;
+    if (!res.ok) {
+      res.body?.cancel?.().catch(() => {});
+      return null;
+    }
     const ct = (res.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
-    if (!ct.startsWith("image/")) return null;
-    const contentLength = Number(res.headers.get("content-length") || "0");
-    if (contentLength > MAX_PROXY_BYTES) return null;
+    if (!ct.startsWith("image/")) {
+      res.body?.cancel?.().catch(() => {});
+      return null;
+    }
 
-    const ab = await res.arrayBuffer();
-    if (ab.byteLength === 0 || ab.byteLength > MAX_PROXY_BYTES) return null;
-    const b64 = Buffer.from(ab).toString("base64");
-    return `data:${ct};base64,${b64}`;
+    const buf = await readResponseStreamWithLimit(res, maxBytes);
+    if (!buf || buf.byteLength === 0) return null;
+    return `data:${ct};base64,${buf.toString("base64")}`;
   } catch {
     return null;
   }

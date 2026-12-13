@@ -1,6 +1,6 @@
 {
   "name": "agy-intelligence-ui",
-  "version": "2.4.0",
+  "version": "2.4.1",
   "private": false,
   "license": "MIT",
   "type": "module",
@@ -27,6 +27,7 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
+    "test": "esbuild server/security.ts server/image-search.ts src/preprocess.ts --outdir=dist/test-lib --format=esm --platform=node --target=node20 --bundle && node --test scripts/security.test.mjs",
     "build:ui": "vite build",
     "build:runtime": "vite build --config vite.runtime.config.ts",
     "build:server": "esbuild server/index.ts --bundle --platform=node --format=esm --target=node20 --outfile=dist/server.mjs",

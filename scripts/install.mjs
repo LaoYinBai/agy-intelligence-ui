@@ -35,21 +35,36 @@ function newestMtimeMs(targetPath) {
   return newest;
 }
 
+const lockfilePath = path.join(rootDir, "package-lock.json");
+const installedLockPath = path.join(rootDir, "node_modules", ".package-lock.json");
+const needDepsInstall =
+  !fs.existsSync(path.join(rootDir, "node_modules")) ||
+  (fs.existsSync(lockfilePath) &&
+    (!fs.existsSync(installedLockPath) ||
+      fs.statSync(lockfilePath).mtimeMs > fs.statSync(installedLockPath).mtimeMs));
+
 const missingArtifact = requiredArtifacts.some((f) => !fs.existsSync(f));
 const oldestArtifactMtime = missingArtifact
   ? 0
   : Math.min(...requiredArtifacts.map((f) => fs.statSync(f).mtimeMs));
 const latestSourceMtime = Math.max(
-  ...["src", "runtime", "server", "package.json"].map((p) => newestMtimeMs(path.join(rootDir, p)))
+  ...["src", "runtime", "server", "package.json", "package-lock.json"].map((p) =>
+    newestMtimeMs(path.join(rootDir, p))
+  )
 );
-const needBuild = forceRebuild || missingArtifact || latestSourceMtime > oldestArtifactMtime;
+const needBuild = forceRebuild || needDepsInstall || missingArtifact || latestSourceMtime > oldestArtifactMtime;
+
+if (needDepsInstall) {
+  console.log("[agy-intelligence-ui] Syncing dependencies...");
+  const installCmd = fs.existsSync(lockfilePath)
+    ? "npm ci --no-audit --no-fund"
+    : "npm install --no-audit --no-fund";
+  execSync(installCmd, { cwd: rootDir, stdio: "inherit" });
+}
 
 if (needBuild) {
-  if (!fs.existsSync(path.join(rootDir, "node_modules"))) {
-    console.log("[agy-intelligence-ui] Installing dependencies...");
-    execSync("npm install --no-audit --no-fund", { cwd: rootDir, stdio: "inherit" });
-  }
-  console.log("[agy-intelligence-ui] Building bundles...");
+  console.log("[agy-intelligence-ui] Running typecheck & building bundles...");
+  execSync("npm run typecheck", { cwd: rootDir, stdio: "inherit" });
   execSync("npm run build", { cwd: rootDir, stdio: "inherit" });
 }
 

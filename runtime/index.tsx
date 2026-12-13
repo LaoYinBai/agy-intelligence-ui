@@ -1,4 +1,5 @@
 import katexCss from "katex/dist/katex.min.css?inline";
+import { captureBridgeToken } from "./bridge-token";
 import { RUNTIME_CSS } from "./styles";
 import { detectAntigravityMode } from "./host-theme";
 import { installFileContextMenu } from "./file-context-menu";
@@ -6,7 +7,7 @@ import { installLightboxAndImageBridge } from "./lightbox";
 import { cleanupUserMarkdownBubbles, scanUserMarkdownBubbles } from "./user-markdown";
 import { cleanupOpenUIBlocks, scanOpenUIBlocks } from "./openui-stream";
 
-const RUNTIME_VERSION = "2.4.0";
+const RUNTIME_VERSION = "2.4.1";
 const STYLE_ID = "agy-intelligence-ui-runtime-styles";
 
 declare global {
@@ -30,6 +31,8 @@ function injectStyles(): () => void {
 }
 
 function bootstrap() {
+  captureBridgeToken();
+
   // Cleanly dispose previous instance on hot reload / re-injection
   if (window.__AGY_INTEL_RUNTIME__?.dispose) {
     try {

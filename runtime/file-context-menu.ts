@@ -1,3 +1,5 @@
+import { postHostBridge } from "./bridge-token";
+
 export interface BridgePayload {
   action: "open" | "reveal";
   path: string;
@@ -10,22 +12,8 @@ export interface ContextMenuItem {
   separatorBefore?: boolean;
 }
 
-declare global {
-  interface Window {
-    __agyIntelBridge?: (payloadJson: string) => void;
-  }
-}
-
 export function callHostBridge(payload: BridgePayload): boolean {
-  if (typeof window.__agyIntelBridge === "function") {
-    try {
-      window.__agyIntelBridge(JSON.stringify(payload));
-      return true;
-    } catch {
-      return false;
-    }
-  }
-  return false;
+  return postHostBridge({ action: payload.action, path: payload.path });
 }
 
 let toastTimer: number | null = null;

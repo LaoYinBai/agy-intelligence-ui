@@ -88,6 +88,19 @@ const mountedMap = new WeakMap<HTMLElement, MountedUserMd>();
 const allMounted = new Set<MountedUserMd>();
 
 export function scanUserMarkdownBubbles() {
+  // Prune detached React roots when user switches conversations or deletes messages
+  for (const entry of Array.from(allMounted)) {
+    if (!entry.mountEl.isConnected || !entry.rawEl.isConnected) {
+      try {
+        entry.root.unmount();
+        entry.mountEl.remove();
+      } catch {
+        // ignore
+      }
+      allMounted.delete(entry);
+    }
+  }
+
   const contents = document.querySelectorAll<HTMLElement>(
     '[data-testid="user-message-bubble"] [data-testid="user-message-content"]'
   );
