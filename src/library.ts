@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { library as intelligentUiLibrary } from "@openuidev/intelligent-ui-library";
 import { defineAction, defineComponent } from "@openuidev/react-lang";
 import { z } from "zod";
@@ -46,6 +46,9 @@ function ResilientPhoto({
   );
   const [activeSrc, setActiveSrc] = useState<string>(preferLocalNode ? "" : item.src || "");
   const [loaded, setLoaded] = useState(false);
+  const imgRef = useRef<HTMLImageElement | null>(null);
+  const fallbackRef = useRef<string | undefined>(item.fallbackSrc);
+  fallbackRef.current = item.fallbackSrc;
 
   useEffect(() => {
     let cancelled = false;
@@ -66,8 +69,9 @@ function ResilientPhoto({
           setActiveSrc(primaryData);
           return;
         }
-        if (item.fallbackSrc && item.fallbackSrc !== item.src && isHttpImageUrl(item.fallbackSrc)) {
-          const fallbackData = await fetcher!(item.fallbackSrc);
+        const fb = fallbackRef.current;
+        if (fb && fb !== item.src && isHttpImageUrl(fb)) {
+          const fallbackData = await fetcher!(fb);
           if (cancelled) return;
           if (fallbackData) {
             setActiveSrc(fallbackData);
@@ -76,7 +80,7 @@ function ResilientPhoto({
         }
         // Last resort: let browser try directly
         setStage("fallback");
-        setActiveSrc(item.fallbackSrc || item.src);
+        setActiveSrc(fb || item.src);
       })();
     } else {
       setStage("primary");
@@ -86,7 +90,15 @@ function ResilientPhoto({
     return () => {
       cancelled = true;
     };
-  }, [item.src, item.fallbackSrc]);
+  }, [item.src]);
+
+  // Guard against cached/instant images where browser won't re-fire onLoad
+  useEffect(() => {
+    const el = imgRef.current;
+    if (activeSrc && el && el.complete && el.naturalWidth > 0) {
+      setLoaded(true);
+    }
+  }, [activeSrc]);
 
   // Fast watchdog only when running outside CDP runtime (e.g. standalone MCP App iframe)
   useEffect(() => {
@@ -97,6 +109,8 @@ function ResilientPhoto({
     }, 2800);
     return () => window.clearTimeout(timer);
   }, [loaded, stage, activeSrc, item.fallbackSrc]);
+
+  const isVisible = loaded || activeSrc.startsWith("data:image/");
 
   const handleError = () => {
     if (stage === "primary" && item.fallbackSrc && item.fallbackSrc !== item.src) {
@@ -136,6 +150,7 @@ function ResilientPhoto({
     },
     stage !== "failed" && activeSrc
       ? React.createElement("img", {
+          ref: imgRef,
           src: activeSrc,
           "data-orig-src": item.src || undefined,
           alt: item.title || item.subtitle || "图片",
@@ -150,7 +165,7 @@ function ResilientPhoto({
             height: "100%",
             objectFit: "cover",
             display: "block",
-            opacity: loaded ? 1 : 0,
+            opacity: isVisible ? 1 : 0,
             transition: "opacity 200ms ease, transform 280ms cubic-bezier(0.22, 1, 0.36, 1)",
           },
         })
@@ -173,7 +188,7 @@ function ResilientPhoto({
             item.title || "图片暂不可用"
           )
         : null,
-    !loaded && stage !== "failed"
+    !isVisible && stage !== "failed"
       ? React.createElement("div", { className: "agy-intel-photo-shimmer" })
       : null,
     badgeText

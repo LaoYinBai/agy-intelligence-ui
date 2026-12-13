@@ -6,7 +6,7 @@ import { installLightboxAndImageBridge } from "./lightbox";
 import { cleanupUserMarkdownBubbles, scanUserMarkdownBubbles } from "./user-markdown";
 import { cleanupOpenUIBlocks, scanOpenUIBlocks } from "./openui-stream";
 
-const RUNTIME_VERSION = "2.3.0";
+const RUNTIME_VERSION = "2.3.1";
 const STYLE_ID = "agy-intelligence-ui-runtime-styles";
 
 declare global {
