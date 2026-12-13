@@ -95,7 +95,8 @@ export function isPrivateIpAddress(rawIp: string): boolean {
     if (a === 192 && b === 168) return true; // RFC1918
     if (a === 100 && b >= 64 && b <= 127) return true; // CGNAT RFC6598
     if (a === 192 && b === 0 && (parts[2] === 0 || parts[2] === 2)) return true;
-    if (a === 198 && (b === 18 || b === 19)) return true; // benchmark
+    // Note: 198.18.0.0/15 is intentionally NOT blocked on DNS lookup because
+    // Clash/Mihomo/Sing-box/Surge TUN Fake-IP mode maps public domains into 198.18.0.0/15.
     if (a >= 224) return true; // multicast & reserved
     return false;
   }

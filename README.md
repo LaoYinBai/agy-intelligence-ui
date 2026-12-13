@@ -8,7 +8,7 @@
 
 > Antigravity-native frameless streaming Intelligence UI (OpenUI Lang), verified web photo galleries & lightbox, zero-key Google Maps embed, native file/image right-click menu & user Markdown auto-render.
 
-[![Version](https://img.shields.io/badge/version-2.4.1-8b5cf6?style=flat-square)](https://github.com/LaoYinBai/agy-intelligence-ui/releases)
+[![Version](https://img.shields.io/badge/version-2.4.2-8b5cf6?style=flat-square)](https://github.com/LaoYinBai/agy-intelligence-ui/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-22c55e?style=flat-square)](./LICENSE)
 [![Node.js >= 22](https://img.shields.io/badge/node-%3E%3D22-38bdf8?style=flat-square)](https://nodejs.org/)
 [![Antigravity 2.x](https://img.shields.io/badge/Google%20Antigravity-2.x-a78bfa?style=flat-square)](#)
@@ -27,7 +27,7 @@
 | 模块 | 解决什么痛点 | 核心体验 |
 | :--- | :--- | :--- |
 | **1. 无感流式 Intelligence UI** | 告别 800px 限高小窗口、内部滚动条与厚重外框 | 模型在正常 Markdown 正文中直接穿插输出 ```` ```openui ````，边生成边平滑生长（骨架占位 + 高度高水位锁防跳动），**零插件外框、零水印、零底部工具栏**；右键任意组件即可查看/复制源码 |
-| **2. 联网实景画廊 + 灯箱 + TUN 直连** | 内置搜索只给文字不给图，外链易裂图或绕代理卡灰框 | 内置免 Key `search_images` 工具（支持 6 路并发搜图、自动过滤水印图库域名与 HTTP 存活校验）；提供 `PhotoGrid`（2×2 画廊）与 `PhotoCollage`（1+2 杂志拼贴墙）；**所有图片统一经本机 Node 通道交由系统/虚拟网卡（TUN）智能分流秒出**，支持全屏灯箱翻页与**右键直接复制图片 / 链接 / 另存** |
+| **2. 联网实景画廊 + 灯箱 + 本机网络拉取** | 内置搜索只给文字不给图，外链易裂图或绕浏览器代理变慢 | 内置免 Key `search_images` 工具（支持 6 路并发搜图、自动过滤水印图库域名与 HTTP 存活校验）；提供 `PhotoGrid`（2×2 画廊）与 `PhotoCollage`（1+2 杂志拼贴墙）；**所有图片经本机 Node 网络环境直接拉取（自动适配直连、系统路由及 TUN 虚拟网卡）**，支持全屏灯箱翻页与**右键直接复制图片 / 链接 / 另存** |
 | **3. 免 Key Google Maps 交互地图** | 旅游攻略、路线与地标定位只能干看纯文字 | 内置 `MapView` 组件，免 API Key 直接在对话流内嵌可缩放拖拽的 Google Maps（地点查询发往 Google Maps 服务），**深色模式下路线图自动暗黑适配**，一键切换 **地图 / 卫星实景** 或外链跳转，并可与 `$变量` 联动切换地标 |
 | **4. 聊天区文件右键增强** | 对话里点文件只能进编辑器，不方便直接打开或定位 | 在任意文件引用胶囊、`file:///` 链接或本地绝对路径上右键，弹出原生主题菜单：**用默认应用打开** / **打开文件所在位置** / **复制完整路径** |
 | **5. 用户消息 Markdown 自动渲染** | 自己发给 AI 的长篇 Markdown 需求/笔记只显示纯源码 | 自动识别并原地渲染标题、表格、代码块、列表与引用；普通短句零打扰；气泡右上角提供悬停浮现的极简 **`源码 / MD`** 切换 |
@@ -69,7 +69,7 @@
     <td width="50%"><img src="./docs/screenshots/photo-collage.jpg" alt="PhotoCollage 1+2 杂志拼贴墙" /></td>
   </tr>
   <tr>
-    <td align="center"><sub>免 Key 并发搜图 + TUN 本地分流秒开 + 点击全屏灯箱</sub></td>
+    <td align="center"><sub>免 Key 并发搜图 + 本机网络直拉秒开 + 点击全屏灯箱</sub></td>
     <td align="center"><sub>1+2 无缝圆角拼贴 + 右下角 <code>+N</code> 角标灯箱翻阅</sub></td>
   </tr>
 </table>

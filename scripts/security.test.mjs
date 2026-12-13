@@ -89,6 +89,14 @@ test("Private IPv4, IPv6, IPv4-mapped IPv6, and DNS rebinding are blocked", asyn
   const publicLookup = async () => [{ address: "93.184.216.34", family: 4 }];
   const ok = await validatePublicUrlWithDns("https://cdn.example.com/img.png", publicLookup);
   assert.equal(ok?.href, "https://cdn.example.com/img.png");
+
+  // Clash / Mihomo / Sing-box TUN Fake-IP DNS resolution (198.18.0.0/15, 2001:2::) must pass
+  const fakeIpLookup = async () => [
+    { address: "198.18.0.119", family: 4 },
+    { address: "2001:2::66", family: 6 },
+  ];
+  const fakeOk = await validatePublicUrlWithDns("https://raw.githubusercontent.com/a.png", fakeIpLookup);
+  assert.equal(fakeOk?.href, "https://raw.githubusercontent.com/a.png");
 });
 
 test("Stream size limiter aborts chunked responses exceeding maxBytes without full buffering", async () => {
