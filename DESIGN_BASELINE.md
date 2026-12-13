@@ -1,4 +1,4 @@
-# Antigravity Intelligence UI — Component Style Baseline (`v2.3`)
+# Antigravity Intelligence UI — Component Style Baseline (`v2.4`)
 
 A model-agnostic design & authoring baseline so **Gemini, GPT, Claude**, or any other model produces the same calm, native, seamless Antigravity visual rhythm.
 
@@ -21,6 +21,7 @@ A model-agnostic design & authoring baseline so **Gemini, GPT, Claude**, or any 
 | 2–4 headline metrics with YoY/status subtitles | **`Grid([Card(..., "outline", 1, 3), ...], 2, 170, 3)`** | High-density scannable KPIs without double-boxing |
 | 2–6 real-world photos with titles & subtitles (attractions, products, landmarks) | **`search_images` → `PhotoGrid(items, 2, 1.55)`** | Uniform rounded gallery + click-to-zoom lightbox; **never invent URLs** |
 | Editorial visual highlight / city nightscapes / mood showcase (3+ photos) | **`search_images` → `PhotoCollage(items, 330)`** | Magazine 1-hero + 2-stacked layout with `+N` overflow badge |
+| Locations, travel itineraries, landmarks, or venue directions | **`MapView(query, zoom?, mode?, height?, label?)`** | Zero-key interactive Google Maps with auto dark-mode roadmap & satellite toggle |
 | Quantitative trend / breakdown chart | **`Col([Title(...), Caption(...), Chart(...)], 2)`** | Frameless chart directly on chat canvas |
 | Study checkpoint, milestone progress, or interactive checklist | **`Card([..., ProgressBar(...), ...], "outline", 3, 4)`** | Cohesive single card grouping title, progress bar, and toggleable items |
 | Circuit, architecture, physics, or feedback-loop diagram | **`Card([..., Svg(...), ...], "outline", 3, 4)`** | Interactive `$variable`-driven SVG beats static ASCII art |

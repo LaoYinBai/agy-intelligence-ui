@@ -523,9 +523,131 @@ const PhotoCollage = defineComponent({
   },
 });
 
+function isHostDarkMode(): boolean {
+  try {
+    const html = document.documentElement;
+    if (html.classList.contains("dark") || document.body.classList.contains("dark")) return true;
+    if (html.classList.contains("light") || document.body.classList.contains("light")) return false;
+    const bg = getComputedStyle(document.body).backgroundColor || "";
+    const m = bg.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+    if (m) {
+      const lum = 0.2126 * Number(m[1]) + 0.7152 * Number(m[2]) + 0.0722 * Number(m[3]);
+      return lum < 128;
+    }
+  } catch {
+    // ignore
+  }
+  return window.matchMedia?.("(prefers-color-scheme: dark)").matches ?? true;
+}
+
+const MapView = defineComponent({
+  name: "MapView",
+  description:
+    "Interactive zero-key Google Maps embed styled natively with Antigravity theme tokens (auto dark-mode roadmap filter + satellite toggle + external link).",
+  props: z.object({
+    query: z.string().describe("Place name, address, or 'lat,lng' coordinates (e.g. '沈阳故宫')"),
+    zoom: z.number().optional().describe("Map zoom level 3-20 (default 14)"),
+    mode: z
+      .enum(["roadmap", "satellite"])
+      .optional()
+      .describe("Map layer mode: 'roadmap' (default) or 'satellite'"),
+    height: z.number().optional().describe("Map height in px (200-560, default 320)"),
+    label: z.string().optional().describe("Optional concise location badge shown bottom-left"),
+  }),
+  component: ({ props }) => {
+    const query = typeof props.query === "string" ? props.query.trim() : "";
+    const zoom =
+      typeof props.zoom === "number" && Number.isFinite(props.zoom)
+        ? Math.max(3, Math.min(20, Math.round(props.zoom)))
+        : 14;
+    const height =
+      typeof props.height === "number" && Number.isFinite(props.height)
+        ? Math.max(200, Math.min(560, Math.round(props.height)))
+        : 320;
+    const initialMode = props.mode === "satellite" ? "satellite" : "roadmap";
+
+    const [layer, setLayer] = useState<"roadmap" | "satellite">(initialMode);
+    const [loaded, setLoaded] = useState(false);
+
+    useEffect(() => {
+      setLayer(initialMode);
+    }, [initialMode]);
+
+    useEffect(() => {
+      setLoaded(false);
+    }, [query, zoom, layer]);
+
+    if (!query) return null;
+
+    const embedUrl = `https://maps.google.com/maps?q=${encodeURIComponent(
+      query
+    )}&t=${layer === "satellite" ? "k" : "m"}&z=${zoom}&ie=UTF8&iwloc=&output=embed&hl=zh-CN`;
+    const externalUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+    const darkRoadmap = layer === "roadmap" && isHostDarkMode();
+
+    return React.createElement(
+      "div",
+      {
+        className: "agy-intel-map-wrap",
+        style: { height: `${height}px` },
+      },
+      !loaded ? React.createElement("div", { className: "agy-intel-photo-shimmer" }) : null,
+      React.createElement("iframe", {
+        src: embedUrl,
+        title: props.label || query,
+        className: "agy-intel-map-iframe",
+        "data-dark-road": darkRoadmap ? "true" : "false",
+        loading: "eager",
+        referrerPolicy: "no-referrer-when-downgrade",
+        allowFullScreen: true,
+        onLoad: () => setLoaded(true),
+        style: { opacity: loaded ? 1 : 0 },
+      }),
+      React.createElement(
+        "div",
+        { className: "agy-intel-map-controls" },
+        React.createElement(
+          "button",
+          {
+            type: "button",
+            className: "agy-intel-map-btn",
+            "data-active": layer === "roadmap" ? "true" : "false",
+            onClick: () => setLayer("roadmap"),
+          },
+          "地图"
+        ),
+        React.createElement(
+          "button",
+          {
+            type: "button",
+            className: "agy-intel-map-btn",
+            "data-active": layer === "satellite" ? "true" : "false",
+            onClick: () => setLayer("satellite"),
+          },
+          "卫星"
+        ),
+        React.createElement(
+          "a",
+          {
+            href: externalUrl,
+            target: "_blank",
+            rel: "noopener noreferrer",
+            className: "agy-intel-map-btn agy-intel-map-ext",
+            title: "在 Google Maps 中打开",
+          },
+          "↗"
+        )
+      ),
+      props.label
+        ? React.createElement("div", { className: "agy-intel-map-label" }, props.label)
+        : null
+    );
+  },
+});
+
 export const agyLibrary = intelligentUiLibrary.extend({
   components: {
-    add: [ProgressBar, PhotoGrid, PhotoCollage],
+    add: [ProgressBar, PhotoGrid, PhotoCollage, MapView],
   },
   actions: {
     add: [CopyToClipboard, SendToChat],

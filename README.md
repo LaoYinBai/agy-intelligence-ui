@@ -6,9 +6,9 @@
 
 **让 Google Antigravity 原生拥有无感融入对话流的 Intelligence UI**
 
-> Antigravity-native frameless streaming Intelligence UI (OpenUI Lang), verified web photo galleries & lightbox, native file/image right-click menu & user Markdown auto-render.
+> Antigravity-native frameless streaming Intelligence UI (OpenUI Lang), verified web photo galleries & lightbox, zero-key Google Maps embed, native file/image right-click menu & user Markdown auto-render.
 
-[![Version](https://img.shields.io/badge/version-2.3.2-8b5cf6?style=flat-square)](https://github.com/LaoYinBai/agy-intelligence-ui/releases)
+[![Version](https://img.shields.io/badge/version-2.4.0-8b5cf6?style=flat-square)](https://github.com/LaoYinBai/agy-intelligence-ui/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-22c55e?style=flat-square)](./LICENSE)
 [![Node.js >= 22](https://img.shields.io/badge/node-%3E%3D22-38bdf8?style=flat-square)](https://nodejs.org/)
 [![Antigravity 2.x](https://img.shields.io/badge/Google%20Antigravity-2.x-a78bfa?style=flat-square)](#)
@@ -28,30 +28,89 @@
 | :--- | :--- | :--- |
 | **1. 无感流式 Intelligence UI** | 告别 800px 限高小窗口、内部滚动条与厚重外框 | 模型在正常 Markdown 正文中直接穿插输出 ```` ```openui ````，边生成边平滑生长（骨架占位 + 高度高水位锁防跳动），**零插件外框、零水印、零底部工具栏**；右键任意组件即可查看/复制源码 |
 | **2. 联网实景画廊 + 灯箱 + TUN 直连** | 内置搜索只给文字不给图，外链易裂图或绕代理卡灰框 | 内置免 Key `search_images` 工具（支持 6 路并发搜图、自动过滤水印图库域名与 HTTP 存活校验）；提供 `PhotoGrid`（2×2 画廊）与 `PhotoCollage`（1+2 杂志拼贴墙）；**所有图片统一经本机 Node 通道交由系统/虚拟网卡（TUN）智能分流秒出**，支持全屏灯箱翻页与**右键直接复制图片 / 链接 / 另存** |
-| **3. 聊天区文件右键增强** | 对话里点文件只能进编辑器，不方便直接打开或定位 | 在任意文件引用胶囊、`file:///` 链接或本地绝对路径上右键，弹出原生主题菜单：**用默认应用打开** / **打开文件所在位置** / **复制完整路径** |
-| **4. 用户消息 Markdown 自动渲染** | 自己发给 AI 的长篇 Markdown 需求/笔记只显示纯源码 | 自动识别并原地渲染标题、表格、代码块、列表与引用；普通短句零打扰；气泡右上角提供悬停浮现的极简 **`源码 / MD`** 切换 |
+| **3. 免 Key Google Maps 交互地图** | 旅游攻略、路线与地标定位只能干看纯文字 | 内置 `MapView` 组件，免 API Key 直接在对话流内嵌可缩放拖拽的 Google Maps，**深色模式下路线图自动暗黑适配**，一键切换 **地图 / 卫星实景** 或外链跳转，并可与 `$变量` 联动切换地标 |
+| **4. 聊天区文件右键增强** | 对话里点文件只能进编辑器，不方便直接打开或定位 | 在任意文件引用胶囊、`file:///` 链接或本地绝对路径上右键，弹出原生主题菜单：**用默认应用打开** / **打开文件所在位置** / **复制完整路径** |
+| **5. 用户消息 Markdown 自动渲染** | 自己发给 AI 的长篇 Markdown 需求/笔记只显示纯源码 | 自动识别并原地渲染标题、表格、代码块、列表与引用；普通短句零打扰；气泡右上角提供悬停浮现的极简 **`源码 / MD`** 切换 |
 
 ---
 
 ## 📸 实际效果预览
 
-> 实际渲染截图待补充：拍好后直接将 PNG 放入 [`docs/screenshots/`](./docs/screenshots/) 对应路径，下方预览区会自动点亮。
+以下全部为 **Google Antigravity 真实对话流直出截屏**（100% 绑定宿主主题变量，无任何外部框体或后期修饰）：
 
-### 1. 正文穿插：无外框 KPI 指标卡 & Checkpoint 动态进度条
-<!-- 截图占位：docs/screenshots/kpi-and-checkpoint.png -->
-> 📷 *待补充截图：`docs/screenshots/kpi-and-checkpoint.png`（无外框 2×2 KPI 网格 + `ProgressBar` 可勾选进度卡）*
+### 1. 无外框 KPI 指标网格 & 动态筛选表 / 实时预算测算器
+<table>
+  <tr>
+    <td width="50%"><img src="./docs/screenshots/kpi-grid.png" alt="无外框 2x2 KPI 网格" /></td>
+    <td width="50%"><img src="./docs/screenshots/table-and-calculator.jpg" alt="动态筛选表与交互预算测算器" /></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>2×2 无外框 KPI 指标卡直接落于对话背景</sub></td>
+    <td align="center"><sub>实时业态筛选表 + 滑块/单选档位联动测算 + 一键回发对话</sub></td>
+  </tr>
+</table>
 
-### 2. 联网实景画廊：`PhotoGrid` 2×2 卡片 & `PhotoCollage` 1+2 杂志拼贴墙
-<!-- 截图占位：docs/screenshots/photo-gallery-and-collage.png -->
-> 📷 *待补充截图：`docs/screenshots/photo-gallery-and-collage.png`（实景图全屏灯箱 + `+N` 角标拼贴墙）*
+### 2. 多维交互图表（柱状图 / 折线图 / 面积图 / 环形占比图）
+<table>
+  <tr>
+    <td width="50%"><img src="./docs/screenshots/chart-bar.png" alt="分组柱状图" /></td>
+    <td width="50%"><img src="./docs/screenshots/chart-line.png" alt="动态折线图与悬浮提示" /></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="./docs/screenshots/chart-area.png" alt="渐变面积图" /></td>
+    <td width="50%"><img src="./docs/screenshots/chart-donut.png" alt="消费结构环形图" /></td>
+  </tr>
+</table>
 
-### 3. 原生主题右键菜单：直接复制图片 / 打开文件所在位置
-<!-- 截图占位：docs/screenshots/image-context-menu.png -->
-> 📷 *待补充截图：`docs/screenshots/image-context-menu.png`（右键直接复制 PNG 位图、复制链接、另存图片与隐藏源码入口）*
+### 3. 联网实景画廊（`PhotoGrid` 2×2）& 杂志拼贴墙（`PhotoCollage` 1+2）
+<table>
+  <tr>
+    <td width="50%"><img src="./docs/screenshots/photo-grid.jpg" alt="PhotoGrid 2x2 实景画廊" /></td>
+    <td width="50%"><img src="./docs/screenshots/photo-collage.jpg" alt="PhotoCollage 1+2 杂志拼贴墙" /></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>免 Key 并发搜图 + TUN 本地分流秒开 + 点击全屏灯箱</sub></td>
+    <td align="center"><sub>1+2 无缝圆角拼贴 + 右下角 <code>+N</code> 角标灯箱翻阅</sub></td>
+  </tr>
+</table>
 
-### 4. 交互式 SVG 原理图 & 实时参数滑块
-<!-- 截图占位：docs/screenshots/svg-interactive.png -->
-> 📷 *待补充截图：`docs/screenshots/svg-interactive.png`（由 `$变量` 实时驱动的 SVG 原理图与滑块联动）*
+### 4. AI 伴学场景：Checkpoint 进度卡 · 交互 SVG 原理图 · 翻页闪卡 · 随堂验收
+<table>
+  <tr>
+    <td width="50%"><img src="./docs/screenshots/checkpoint-progress.png" alt="Checkpoint ProgressBar 学习进度卡" /></td>
+    <td width="50%"><img src="./docs/screenshots/svg-interactive.png" alt="交互式晶体管 Y 参数 SVG 原理图" /></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>内置 <code>ProgressBar</code> + 可勾选模块实时重算覆盖率</sub></td>
+    <td align="center"><sub><code>$变量</code> 实时驱动 SVG 高亮通路与电流条变化</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="./docs/screenshots/flashcards-front.png" alt="交互翻页闪卡正面" /></td>
+    <td width="50%"><img src="./docs/screenshots/flashcards-back.png" alt="交互翻页闪卡背面" /></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>横向 <code>Carousel + Flashcard</code> 考点记忆闪卡（正面）</sub></td>
+    <td align="center"><sub>点击卡片原位翻面查看标准解析（背面）</sub></td>
+  </tr>
+</table>
+
+<p align="center">
+  <img src="./docs/screenshots/quiz-form.png" alt="随堂闭卷验收答题卡" width="78%" />
+  <br />
+  <sub>闭卷随堂验收卡：卡片式单选 + 推导输入框 + <code>@SendToChat</code> 一键交卷给 AI 批改</sub>
+</p>
+
+### 5. 原生主题右键菜单（图片直接复制 PNG 位图 / 文件直接打开定位）
+<table>
+  <tr>
+    <td width="50%" align="center"><img src="./docs/screenshots/context-menu-image.png" alt="图片原生右键菜单" /></td>
+    <td width="50%" align="center"><img src="./docs/screenshots/context-menu-file.png" alt="文件原生右键菜单" /></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>图片右键：复制 PNG 位图 / 复制直链 / 另存图片 / 查看源码</sub></td>
+    <td align="center"><sub>文件右键：用默认应用打开 / 打开所在位置 / 复制完整路径</sub></td>
+  </tr>
+</table>
 
 ---
 
@@ -115,6 +174,7 @@ node scripts/install.mjs
 | **联网搜图工具** | `search_images({ query?, queries?, count? })` | 零 Key 搜图，支持单次或 6 路并发，自动过滤水印图库与死链 |
 | **2×2 / 3 列画廊** | `PhotoGrid(items, columns?, aspectRatio?)` | 圆角实景图 + 粗体标题 + 灰色副标题 + 悬停微缩放 + 灯箱预览 |
 | **1+2 杂志拼贴墙** | `PhotoCollage(items, height?)` | 左 1 大图 + 右 2 小图无缝拼接，超 3 张自动显示 `+N` 角标 |
+| **交互 Google Maps** | `MapView(query, zoom?, mode?, height?, label?)` | 免 API Key 内嵌地图，深色模式自动暗黑路线图 + 卫星图切换 + 外链跳转 |
 | **Checkpoint 进度条** | `ProgressBar(value, max?, label?, caption?, color?)` | 绑定宿主语义色，适配学习进度/任务验收/配额展示 |
 | **直发对话动作** | `@SendToChat(text)` / `@CopyToClipboard(text)` | 表单提交、测算结论或错题验收一键回发至当前 Antigravity 对话 |
 | **侧栏互动画廊** | `+ → Intelligence UI`（`open_intelligence_ui`） | 官方 MCP App 侧边栏入口，内置交互计算器 / 方案对比 / 清单范例 |

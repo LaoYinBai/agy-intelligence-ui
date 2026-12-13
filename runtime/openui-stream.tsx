@@ -16,7 +16,7 @@ import {
 import { buildImageContextItems } from "./lightbox";
 
 const OPENUI_ROOT_RE =
-  /^\s*root\s*=\s*(?:Col|Row|Card|Grid|Box|Table|Chart|List|Title|Text|Form|Carousel|Svg|Markdown|ProgressBar|PhotoGrid|PhotoCollage|Image)\s*\(/m;
+  /^\s*root\s*=\s*(?:Col|Row|Card|Grid|Box|Table|Chart|List|Title|Text|Form|Carousel|Svg|Markdown|ProgressBar|PhotoGrid|PhotoCollage|Image|MapView)\s*\(/m;
 
 interface OpenUISlotProps {
   code: string;

@@ -111,6 +111,98 @@ export const RUNTIME_CSS = `
   pointer-events: none;
 }
 
+/* --- MapView: Native Theme-Adaptive Google Maps Embed --- */
+.agy-intel-map-wrap {
+  position: relative;
+  width: 100%;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--card-border, var(--border, rgba(128, 128, 128, 0.2)));
+  background: var(--secondary, rgba(128, 128, 128, 0.1));
+}
+
+.agy-intel-map-iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+  transition: opacity 220ms ease, filter 220ms ease;
+}
+
+.agy-intel-map-iframe[data-dark-road="true"] {
+  filter: invert(90%) hue-rotate(180deg) brightness(95%) contrast(92%) saturate(85%);
+}
+
+.agy-intel-map-controls {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 9px;
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.16));
+  background: color-mix(in srgb, var(--card, #1e2030) 86%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+  opacity: 0.78;
+  transition: opacity 150ms ease;
+}
+
+.agy-intel-map-wrap:hover .agy-intel-map-controls {
+  opacity: 1;
+}
+
+.agy-intel-map-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--muted-foreground, #9ca3af);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 500;
+  padding: 3px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  text-decoration: none;
+  line-height: 1.3;
+  transition: background 120ms ease, color 120ms ease;
+}
+
+.agy-intel-map-btn:hover {
+  color: var(--foreground, #f3f4f6);
+}
+
+.agy-intel-map-btn[data-active="true"] {
+  background: var(--secondary, rgba(139, 92, 246, 0.22));
+  color: var(--foreground, #f3f4f6);
+}
+
+.agy-intel-map-ext {
+  padding: 3px 7px;
+  font-size: 12px;
+}
+
+.agy-intel-map-label {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  z-index: 3;
+  padding: 4px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.14));
+  background: color-mix(in srgb, var(--card, #1e2030) 86%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: var(--foreground, #f3f4f6);
+  font-size: 12px;
+  font-weight: 500;
+  pointer-events: none;
+}
+
 .agy-intel-host img {
   cursor: zoom-in;
 }

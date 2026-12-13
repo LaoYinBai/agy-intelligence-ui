@@ -3,7 +3,7 @@ name: agy-intelligence-ui
 description: Render native Antigravity-themed streaming Intelligence UI blocks directly in the conversation stream using ```openui fenced blocks (or side-pane MCP App), plus chat file right-click Open/Reveal and automatic user Markdown rendering. Use whenever an interactive calculator, comparison, parameter simulator, dashboard, checklist, or visual walkthrough communicates better than plain text.
 ---
 
-# Antigravity Intelligence UI (`agy-intelligence-ui` v2.3 — Frameless Seamless Mode + Live Web Photos)
+# Antigravity Intelligence UI (`agy-intelligence-ui` v2.4 — Frameless Seamless Mode + Live Web Photos & Google Maps)
 
 ## Two Ways to Render Intelligence UI
 
@@ -25,7 +25,7 @@ description: Render native Antigravity-themed streaming Intelligence UI blocks d
 
 ## OpenUI Lang 1.0 Rules (Strict)
 
-1. One statement per line: `name = Expression`. Must define `root = Col(...)`, `root = Grid(...)`, `root = Row(...)`, `root = Card(...)`, `root = ProgressBar(...)`, `root = PhotoGrid(...)`, or `root = PhotoCollage(...)`.
+1. One statement per line: `name = Expression`. Must define `root = Col(...)`, `root = Grid(...)`, `root = Row(...)`, `root = Card(...)`, `root = ProgressBar(...)`, `root = PhotoGrid(...)`, `root = PhotoCollage(...)`, or `root = MapView(...)`.
 2. **Positional arguments ONLY** (never `key: value` named args in component calls). Omit trailing optional args or pass `null` for skipped middle args.
 3. Every defined identifier (except `root` and `$vars`) MUST be referenced by another statement, or it will be dropped.
 4. Mutable reactive state: `$var = defaultValue`. Components with `$binding` read/write `$var` automatically.
@@ -65,6 +65,7 @@ description: Render native Antigravity-themed streaming Intelligence UI blocks d
 - `search_images({ query?, queries?, count? })` (MCP tool): Call BEFORE embedding web photos to obtain verified, watermark-filtered `url`, `fallbackUrl`, and `pageUrl` values (supports up to 6 concurrent `queries` in one call). Never invent image URLs.
 - `PhotoGrid(items: {src, title?, subtitle?, fallbackSrc?, sourceUrl?}[], columns?: number, aspectRatio?: number)` — frameless 2×2 / 3-col rounded photo gallery with title/subtitle, anti-hotlink fallback, and click-to-zoom lightbox
 - `PhotoCollage(items: {src, title?, subtitle?, fallbackSrc?, sourceUrl?}[], height?: number)` — seamless magazine collage (1 large hero left + 2 stacked right + `+N` badge) with click-to-zoom lightbox
+- `MapView(query: string, zoom?: number, mode?: "roadmap"|"satellite", height?: number, label?: string)` — zero-key interactive Google Maps embed with auto dark-mode roadmap filter, satellite layer toggle, and external Google Maps link
 - `Image(src: string, alt: string, aspectRatio?: number, radius?: Radius, fit?: "cover"|"contain")` — standalone photo with click-to-zoom lightbox
 - `ProgressBar(value: number, max?: number, label?: string, caption?: string, color?: "primary"|"success"|"warning"|"danger"|"info")` — sleek theme-bound progress bar for learning checkpoints, coverage meters, or quotas
 - `Table(columns: string[], rows: any[][])`
