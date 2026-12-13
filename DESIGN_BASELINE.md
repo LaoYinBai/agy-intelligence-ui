@@ -1,4 +1,4 @@
-# Antigravity Intelligence UI — Component Style Baseline (`v2.2`)
+# Antigravity Intelligence UI — Component Style Baseline (`v2.3`)
 
 A model-agnostic design & authoring baseline so **Gemini, GPT, Claude**, or any other model produces the same calm, native, seamless Antigravity visual rhythm.
 

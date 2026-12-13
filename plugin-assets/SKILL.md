@@ -3,7 +3,7 @@ name: agy-intelligence-ui
 description: Render native Antigravity-themed streaming Intelligence UI blocks directly in the conversation stream using ```openui fenced blocks (or side-pane MCP App), plus chat file right-click Open/Reveal and automatic user Markdown rendering. Use whenever an interactive calculator, comparison, parameter simulator, dashboard, checklist, or visual walkthrough communicates better than plain text.
 ---
 
-# Antigravity Intelligence UI (`agy-intelligence-ui` v2.2 — Frameless Seamless Mode + Live Web Photos)
+# Antigravity Intelligence UI (`agy-intelligence-ui` v2.3 — Frameless Seamless Mode + Live Web Photos)
 
 ## Two Ways to Render Intelligence UI
 

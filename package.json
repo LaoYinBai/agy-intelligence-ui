@@ -1,21 +1,38 @@
 {
   "name": "agy-intelligence-ui",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "private": false,
   "license": "MIT",
   "type": "module",
-  "description": "Antigravity-native streaming Intelligence UI (OpenUI Lang), chat file right-click menu (Open / Reveal), and auto-rendered user Markdown plugin.",
+  "description": "Antigravity-native frameless streaming Intelligence UI (OpenUI Lang), verified web photo galleries/lightbox, chat file right-click menu & user Markdown auto-render.",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "keywords": [
+    "antigravity",
+    "google-antigravity",
+    "intelligence-ui",
+    "openui",
+    "mcp-apps",
+    "markdown",
+    "plugin"
+  ],
   "homepage": "https://github.com/LaoYinBai/agy-intelligence-ui#readme",
+  "bugs": {
+    "url": "https://github.com/LaoYinBai/agy-intelligence-ui/issues"
+  },
   "repository": {
     "type": "git",
     "url": "https://github.com/LaoYinBai/agy-intelligence-ui.git"
   },
   "scripts": {
+    "typecheck": "tsc --noEmit",
     "build:ui": "vite build",
     "build:runtime": "vite build --config vite.runtime.config.ts",
     "build:server": "esbuild server/index.ts --bundle --platform=node --format=esm --target=node20 --outfile=dist/server.mjs",
     "build": "npm run build:ui && npm run build:runtime && npm run build:server",
     "deploy": "node scripts/deploy-plugin.mjs",
+    "verify": "node scripts/smoke-test.mjs",
     "install:plugin": "node scripts/install.mjs",
     "uninstall:plugin": "node scripts/uninstall.mjs"
   },

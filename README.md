@@ -1,42 +1,87 @@
+<div align="center">
+
+<img src="./plugin-assets/logo.png" alt="agy-intelligence-ui logo" width="108" height="108" />
+
 # agy-intelligence-ui
 
-> Antigravity-native frameless streaming Intelligence UI (OpenUI Lang), verified web photo galleries/lightbox, chat file right-click menu & user Markdown auto-render.
+**让 Google Antigravity 原生拥有无感融入对话流的 Intelligence UI**
 
-面向 **Google Antigravity 2.x** 的原生主题增强插件，集三项高频体验于一身：
+> Antigravity-native frameless streaming Intelligence UI (OpenUI Lang), verified web photo galleries & lightbox, native file/image right-click menu & user Markdown auto-render.
 
-1. **无感融入对话流的流式 Intelligence UI（OpenUI Lang 1.0）**
-   - 模型在正常 Markdown 回复中直接穿插输出 ```` ```openui ```` 代码块，插件通过 `MutationObserver` + `@openuidev/react-lang` 实时流式渲染 KPI 指标卡、无框图表、`ProgressBar` 学习进度/Checkpoint 卡片、`PhotoGrid` / `PhotoCollage` 联网实景画廊、交互参数滑块、筛选表、答题表单与 SVG 原理图；
-   - **完全去框、平滑防跳动生长**：无插件外框、无水印、无底部按钮栏；流式生成期间自动骨架占位 + 高度高水位锁防抖；如需查看或复用源码，直接右键任意渲染块即可；
-   - **免 Key 联网搜图 + 全屏灯箱 + 防盗链兜底**：内置 `search_images` 工具（支持批量并发检索、自动过滤水印图库域名与 HTTP 存活校验），点击任意嵌入图片支持全屏灯箱翻页预览与来源跳转，遇严格防盗链自动走本地 CDP 代理转内联图兜底；
-   - 随仓附带跨模型风格规范 [`DESIGN_BASELINE.md`](./DESIGN_BASELINE.md)，确保 Gemini / GPT / Claude 输出统一的克制视觉节奏。
-2. **聊天区文件右键菜单（原生主题风格）**
-   - 在对话中任意文件引用胶囊（`data-uri="file://..."`）、`file:///` 链接或本地绝对路径上右键，弹出与当前 Antigravity 主题完全一致的快捷菜单：
-     - **用默认应用打开**
-     - **打开文件所在位置**（资源管理器 / Finder 高亮选中）
-     - **复制完整路径**
-3. **用户消息 Markdown 自动渲染**
-   - 当你发出的消息包含 Markdown 源码（标题、代码块、表格、列表、引用、粗体、链接等）时自动原地渲染为清晰富文本，并在气泡右上角提供 **`源码 / MD 渲染`** 一键切换按钮；普通短文本消息保持原样不打扰。
+[![Version](https://img.shields.io/badge/version-2.3.0-8b5cf6?style=flat-square)](https://github.com/LaoYinBai/agy-intelligence-ui/releases)
+[![License: MIT](https://img.shields.io/badge/license-MIT-22c55e?style=flat-square)](./LICENSE)
+[![Node.js >= 22](https://img.shields.io/badge/node-%3E%3D22-38bdf8?style=flat-square)](https://nodejs.org/)
+[![Antigravity 2.x](https://img.shields.io/badge/Google%20Antigravity-2.x-a78bfa?style=flat-square)](#)
+[![Zero app.asar Patch](https://img.shields.io/badge/app.asar-0%20patch-10b981?style=flat-square)](#设计哲学为什么不卡电脑不怕更新)
+
+[核心能力](#-核心能力) · [实际效果预览](#-实际效果预览) · [小白 10 秒装机](#-安装指南推荐小白一句话装机) · [内置组件](#-支持的交互组件) · [跨模型风格基线](./DESIGN_BASELINE.md) · [卸载](#-卸载)
+
+</div>
 
 ---
 
-## 设计原则（为什么不卡电脑、不怕更新）
+## ✨ 核心能力
 
-- **100% 直连 Antigravity 宿主主题变量**：所有卡片、图表、右键菜单与 Markdown 样式均绑定 Antigravity 实时变量（`--background`、`--foreground`、`--primary`、`--card`、`--card-border`、`--secondary`、`--muted-foreground`、`--glass-shadow`、`--font-sans`），自动适配浅色、深色及任意自定义主题种子。
-- **零 `app.asar` 改动**：不碰官方安装包与签名，官方自动更新永久不失效。
-- **零开机自启 / 零 PowerShell 轮询**：直接复用 Antigravity 自身拉起的插件 MCP 进程（随 Antigravity 启动、退出即销毁），不调用 `powershell.exe` / `tasklist` / WMI，不触发 Windows Defender 行为监控抽风。
-- **零额外本地端口**：右键打开/定位文件通过 CDP 原生 `Runtime.addBinding` 通道回传，并在本机严格校验路径存在性后直接调用系统文件管理器（Windows 下直调 `explorer.exe`，不经过 `cmd.exe`）。
+`agy-intelligence-ui` 是一套专为 **Google Antigravity 2.x** 打造的原生视觉增强插件——**不照搬 ChatGPT 外观**，而是 **100% 绑定 Antigravity 实时宿主主题变量**，把四大高频体验无感揉进真实对话流：
 
----
-
-## 环境要求
-
-- **Node.js >= 22**（使用内置 `WebSocket` 与 `fetch`）
-- **Google Antigravity 2.x**（Windows / macOS / Linux）
-- 如需启用对话流内联流式渲染、右键菜单与用户消息 MD 渲染，请为 Antigravity 启动快捷方式添加参数 `--remote-debugging-port=0`（与常见无损汉化插件共用同一调试端口，互不冲突）。
+| 模块 | 解决什么痛点 | 核心体验 |
+| :--- | :--- | :--- |
+| **1. 无感流式 Intelligence UI** | 告别 800px 限高小窗口、内部滚动条与厚重外框 | 模型在正常 Markdown 正文中直接穿插输出 ```` ```openui ````，边生成边平滑生长（骨架占位 + 高度高水位锁防跳动），**零插件外框、零水印、零底部工具栏**；右键任意组件即可查看/复制源码 |
+| **2. 联网实景画廊 + 灯箱 + TUN 直连** | 内置搜索只给文字不给图，外链易裂图或绕代理卡灰框 | 内置免 Key `search_images` 工具（支持 6 路并发搜图、自动过滤水印图库域名与 HTTP 存活校验）；提供 `PhotoGrid`（2×2 画廊）与 `PhotoCollage`（1+2 杂志拼贴墙）；**所有图片统一经本机 Node 通道交由系统/虚拟网卡（TUN）智能分流秒出**，支持全屏灯箱翻页与**右键直接复制图片 / 链接 / 另存** |
+| **3. 聊天区文件右键增强** | 对话里点文件只能进编辑器，不方便直接打开或定位 | 在任意文件引用胶囊、`file:///` 链接或本地绝对路径上右键，弹出原生主题菜单：**用默认应用打开** / **打开文件所在位置** / **复制完整路径** |
+| **4. 用户消息 Markdown 自动渲染** | 自己发给 AI 的长篇 Markdown 需求/笔记只显示纯源码 | 自动识别并原地渲染标题、表格、代码块、列表与引用；普通短句零打扰；气泡右上角提供悬停浮现的极简 **`源码 / MD`** 切换 |
 
 ---
 
-## 快速安装
+## 📸 实际效果预览
+
+> 实际渲染截图待补充：拍好后直接将 PNG 放入 [`docs/screenshots/`](./docs/screenshots/) 对应路径，下方预览区会自动点亮。
+
+### 1. 正文穿插：无外框 KPI 指标卡 & Checkpoint 动态进度条
+<!-- 截图占位：docs/screenshots/kpi-and-checkpoint.png -->
+> 📷 *待补充截图：`docs/screenshots/kpi-and-checkpoint.png`（无外框 2×2 KPI 网格 + `ProgressBar` 可勾选进度卡）*
+
+### 2. 联网实景画廊：`PhotoGrid` 2×2 卡片 & `PhotoCollage` 1+2 杂志拼贴墙
+<!-- 截图占位：docs/screenshots/photo-gallery-and-collage.png -->
+> 📷 *待补充截图：`docs/screenshots/photo-gallery-and-collage.png`（实景图全屏灯箱 + `+N` 角标拼贴墙）*
+
+### 3. 原生主题右键菜单：直接复制图片 / 打开文件所在位置
+<!-- 截图占位：docs/screenshots/image-context-menu.png -->
+> 📷 *待补充截图：`docs/screenshots/image-context-menu.png`（右键直接复制 PNG 位图、复制链接、另存图片与隐藏源码入口）*
+
+### 4. 交互式 SVG 原理图 & 实时参数滑块
+<!-- 截图占位：docs/screenshots/svg-interactive.png -->
+> 📷 *待补充截图：`docs/screenshots/svg-interactive.png`（由 `$变量` 实时驱动的 SVG 原理图与滑块联动）*
+
+---
+
+## 🚀 安装指南（推荐：小白一句话装机）
+
+### 环境前提
+- 已安装 **Node.js >= 22**（[官网下载 LTS](https://nodejs.org/)）与 **Google Antigravity 2.x**（Windows / macOS / Linux 均支持）。
+
+---
+
+### 方式一：一句话让你的 Antigravity 自己装（最适合小白）
+
+不用敲任何命令！直接打开你的 **Google Antigravity**，把下面这段话原封不动复制发给它即可：
+
+```text
+请帮我安装这个 Antigravity 插件：https://github.com/LaoYinBai/agy-intelligence-ui
+步骤：
+1. 把仓库克隆到本地合适目录并运行 `node scripts/install.mjs` 完成构建与部署；
+2. 检查我当前的 Antigravity 启动方式是否已开启 `--remote-debugging-port=0`（不要修改 app.asar，仅在快捷方式或启动参数中追加即可），如果没开请帮我安全配置好；
+3. 跑一下 `npm run verify` 确认 MCP 自检全部通过，完成后告诉我重启一次 Antigravity 即可生效。
+```
+
+等它执行完毕后，**重启一次 Antigravity**，新建对话随便问一句：
+> *"帮我调研一下成都旅游业，配 KPI 指标、趋势图和景点实景图"*
+
+就能直接看到无感融入对话流的 Intelligence UI 与实景画廊！
+
+---
+
+### 方式二：手动命令行安装（开发者）
 
 ```bash
 git clone https://github.com/LaoYinBai/agy-intelligence-ui.git
@@ -44,24 +89,82 @@ cd agy-intelligence-ui
 node scripts/install.mjs
 ```
 
-安装脚本会自动完成构建，并将插件部署到：
+安装脚本会自动检测 `Node >= 22`、按需安装依赖并构建三端产物，然后部署到：
 `~/.gemini/config/plugins/agy-intelligence-ui`
 
-若 Antigravity 之前已经打开，重启一次（或在新对话中）即可自动生效。
+> **关于 `--remote-debugging-port=0`**：
+> - 对话流内联流式渲染、联网画廊灯箱、文件/图片右键菜单与用户消息 MD 自动渲染通过 CDP 注入实现，需要 Antigravity 以 `--remote-debugging-port=0` 启动（与社区主流无损汉化插件共用同一端口，互不冲突，**绝不改动 `app.asar`**）。
+> - Windows 用户可直接右键 Antigravity 桌面快捷方式 → **属性** → 在 **目标 (T)** 末尾加一个空格并追加 `--remote-debugging-port=0` 后确定。
+> - 安装脚本结束后会自动检测该端口是否已就绪并给出明确提示。
+
+**后续拉取更新：**
+```bash
+git pull
+node scripts/install.mjs
+```
+（脚本会自动对比源码与产物时间戳，有更新时自动重新构建并部署；也可加 `--force` 强制重编。）
 
 ---
 
-## 卸载
+## 🧩 支持的交互组件
+
+除 `@openuidev/intelligent-ui-library` 全部标准组件（`Grid`、`Card`、`Chart`、`Table`、`Slider`、`SegmentedControl`、`Checkbox`、`RadioGroup`、`Form`、`Flashcard`、`Svg`、`Math` 等）外，本插件内置了以下面向 Antigravity 深度定制的扩展：
+
+| 扩展能力 | 语法 / 工具名 | 说明 |
+| :--- | :--- | :--- |
+| **联网搜图工具** | `search_images({ query?, queries?, count? })` | 零 Key 搜图，支持单次或 6 路并发，自动过滤水印图库与死链 |
+| **2×2 / 3 列画廊** | `PhotoGrid(items, columns?, aspectRatio?)` | 圆角实景图 + 粗体标题 + 灰色副标题 + 悬停微缩放 + 灯箱预览 |
+| **1+2 杂志拼贴墙** | `PhotoCollage(items, height?)` | 左 1 大图 + 右 2 小图无缝拼接，超 3 张自动显示 `+N` 角标 |
+| **Checkpoint 进度条** | `ProgressBar(value, max?, label?, caption?, color?)` | 绑定宿主语义色，适配学习进度/任务验收/配额展示 |
+| **直发对话动作** | `@SendToChat(text)` / `@CopyToClipboard(text)` | 表单提交、测算结论或错题验收一键回发至当前 Antigravity 对话 |
+| **侧栏互动画廊** | `+ → Intelligence UI`（`open_intelligence_ui`） | 官方 MCP App 侧边栏入口，内置交互计算器 / 方案对比 / 清单范例 |
+
+> 所有组件遵循统一的跨模型视觉规范 [`DESIGN_BASELINE.md`](./DESIGN_BASELINE.md)，确保 Gemini / GPT / Claude 输出一致的纵向节奏与克制感（**功能可以强，存在感要克制**）。
+
+---
+
+## 🛡️ 设计哲学（为什么不卡电脑、不怕更新）
+
+- **100% 继承 Antigravity 宿主主题**：所有卡片、图表、右键菜单、灯箱与 Markdown 样式直连 `--background`、`--foreground`、`--primary`、`--card`、`--card-border`、`--secondary`、`--muted-foreground`、`--glass-shadow`、`--font-sans`，浅色 / 深色 / 自定义色板无缝贴合。
+- **零 `app.asar` 补丁**：完全不触碰官方安装包与数字签名，Antigravity 自动更新永久不失效。
+- **零开机自启 / 零常驻轮询**：完全复用 Antigravity 自身托管的 MCP 进程（随客户端启动、关闭即销毁）；DOM 监听为纯事件驱动 `MutationObserver`（空闲 CPU 占用为 **0%**），绝不调用 `powershell.exe` / `tasklist` / WMI，不惊动 Windows Defender。
+- **零额外本地监听端口**：文件打开/定位与图片本机分流拉取均走 CDP 原生 `Runtime.addBinding` 双向通道；图片代理内置严格 SSRF 内网地址拦截与 3 MB 体积硬上限；文件操作校验路径存在后直调系统管理器（Windows 直调 `explorer.exe`，绝不经过 `cmd.exe`）。
+
+---
+
+## 🏗️ 仓库结构
+
+```text
+agy-intelligence-ui/
+├── src/                  # MCP App 渲染器、自定义 OpenUI 组件库 (PhotoGrid / PhotoCollage / ProgressBar)
+├── runtime/              # 注入对话流的轻量化运行时 (流式渲染、灯箱、图片/文件右键菜单、用户 MD)
+├── server/               # MCP 服务端 + CDP 桥接 + 免 Key 联网搜图与 SSRF 安全图片代理
+├── plugin-assets/        # 插件默认启用规则 (AGENTS.md)、Skill 文档与图标
+├── scripts/              # 一键安装、构建部署、卸载与 MCP stdio 冒烟测试脚本
+├── docs/screenshots/     # README 实际效果截图目录
+└── DESIGN_BASELINE.md    # 跨模型组件风格与纵向节奏基线规范
+```
+
+---
+
+## 🧹 卸载
 
 ```bash
 node scripts/uninstall.mjs
 ```
 
-或直接在 Antigravity 的 **自定义 → 插件 → `agy-intelligence-ui`** 页面中一键关闭/卸载。
+或在 Antigravity 界面打开 **自定义 → 插件 → `agy-intelligence-ui`** 直接关闭/移除即可，无任何残留项。
 
 ---
 
-## 致谢
+## 🙏 上游项目与致谢（Upstream & Credits）
 
-- OpenUI 交互组件库与语言引擎：[`@openuidev/intelligent-ui-library`](https://github.com/thesysdev/open-intelligent-ui) / [`@openuidev/react-lang`](https://github.com/thesysdev/openui)
-- MCP Apps SDK：[`@modelcontextprotocol/ext-apps`](https://github.com/modelcontextprotocol/ext-apps)
+本项目基于以下优秀开源项目的组件体系与语言引擎，面向 **Google Antigravity 2.x** 进行了深度二次开发与原生化适配（新增零外框对话流流式注入、Antigravity 主题变量全量映射、免 Key 联网搜图与 TUN 本地分流画廊/灯箱、文件与图片原生右键菜单、以及用户消息 Markdown 自动渲染）：
+
+- **核心组件库上游**：[`thesysdev/open-intelligent-ui`](https://github.com/thesysdev/open-intelligent-ui)（`@openuidev/intelligent-ui-library`）—— 衷心感谢 Thesys 团队开源了这套高质量的 Intelligent UI 组件与设计语言，为本项目提供了坚实底座。
+- **流式语言引擎上游**：[`thesysdev/openui`](https://github.com/thesysdev/openui)（`@openuidev/react-lang` / `@openuidev/lang-core`）—— 感谢提供 OpenUI Lang 1.0 流式解析与响应式渲染能力。
+- **MCP App 协议支持**：[`modelcontextprotocol/ext-apps`](https://github.com/modelcontextprotocol/ext-apps)（`@modelcontextprotocol/ext-apps`）与 [`modelcontextprotocol/typescript-sdk`](https://github.com/modelcontextprotocol/typescript-sdk) —— 提供标准化 MCP 工具与侧边栏应用协议。
+
+<div align="center">
+  <sub>Released under the <a href="./LICENSE">MIT License</a>. Built natively for Google Antigravity on top of <a href="https://github.com/thesysdev/open-intelligent-ui">Open Intelligent UI</a>.</sub>
+</div>

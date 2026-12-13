@@ -5,12 +5,14 @@ import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, "..");
+const pkg = JSON.parse(fs.readFileSync(path.join(rootDir, "package.json"), "utf8"));
+const pluginVersion = String(pkg.version || "2.3.0");
 const pluginDir = path.join(os.homedir(), ".gemini", "config", "plugins", "agy-intelligence-ui");
 
 const distServer = path.join(rootDir, "dist", "server.mjs");
 const distRuntime = path.join(rootDir, "dist", "runtime.iife.js");
 const distUiHtml = path.join(rootDir, "dist", "ui", "index.html");
-const logoSrc = path.join(rootDir, "plugin-assets", "logo.svg");
+const logoSrc = path.join(rootDir, "plugin-assets", "logo.png");
 const skillSrc = path.join(rootDir, "plugin-assets", "SKILL.md");
 const ruleSrc = path.join(rootDir, "plugin-assets", "AGENTS.md");
 const baselineSrc = path.join(rootDir, "DESIGN_BASELINE.md");
@@ -29,7 +31,9 @@ fs.mkdirSync(path.join(pluginDir, "rules"), { recursive: true });
 fs.copyFileSync(distServer, path.join(pluginDir, "bin", "server.mjs"));
 fs.copyFileSync(distRuntime, path.join(pluginDir, "bin", "runtime.iife.js"));
 fs.copyFileSync(distUiHtml, path.join(pluginDir, "bin", "ui", "index.html"));
-fs.copyFileSync(logoSrc, path.join(pluginDir, "assets", "logo.svg"));
+fs.copyFileSync(logoSrc, path.join(pluginDir, "assets", "logo.png"));
+const oldSvg = path.join(pluginDir, "assets", "logo.svg");
+if (fs.existsSync(oldSvg)) fs.rmSync(oldSvg, { force: true });
 fs.copyFileSync(skillSrc, path.join(pluginDir, "skills", "agy-intelligence-ui", "SKILL.md"));
 fs.copyFileSync(baselineSrc, path.join(pluginDir, "skills", "agy-intelligence-ui", "DESIGN_BASELINE.md"));
 fs.copyFileSync(ruleSrc, path.join(pluginDir, "rules", "AGENTS.md"));
@@ -37,10 +41,10 @@ fs.copyFileSync(ruleSrc, path.join(pluginDir, "rules", "AGENTS.md"));
 const pluginJson = {
   name: "agy-intelligence-ui",
   displayName: "Antigravity Intelligence UI",
-  version: "2.2.0",
+  version: pluginVersion,
   description:
-    "Antigravity-native frameless streaming Intelligence UI (OpenUI Lang), verified web image search & photo galleries/lightbox, chat file right-click Open/Reveal menu, and auto-rendered user Markdown.",
-  logo: "assets/logo.svg",
+    "Antigravity-native frameless streaming Intelligence UI (OpenUI Lang), verified web photo galleries & lightbox, chat file right-click menu & user Markdown auto-render.",
+  logo: "assets/logo.png",
   license: "MIT",
   keywords: ["intelligence-ui", "openui", "streaming", "markdown", "context-menu", "mcp-app"],
   suggestedPrompts: [
@@ -80,5 +84,5 @@ fs.writeFileSync(
 const htmlSizeKB = (fs.statSync(path.join(pluginDir, "bin", "ui", "index.html")).size / 1024).toFixed(1);
 const rtSizeKB = (fs.statSync(path.join(pluginDir, "bin", "runtime.iife.js")).size / 1024).toFixed(1);
 const srvSizeKB = (fs.statSync(path.join(pluginDir, "bin", "server.mjs")).size / 1024).toFixed(1);
-console.log(`[OK] Deployed agy-intelligence-ui v2.2.0 to: ${pluginDir}`);
+console.log(`[OK] Deployed agy-intelligence-ui v${pluginVersion} to: ${pluginDir}`);
 console.log(`     server.mjs: ${srvSizeKB} KB | runtime.iife.js: ${rtSizeKB} KB | ui/index.html: ${htmlSizeKB} KB`);
