@@ -74,7 +74,14 @@
   </tr>
 </table>
 
-### 4. AI 伴学场景：Checkpoint 进度卡 · 交互 SVG 原理图 · 翻页闪卡 · 随堂验收
+### 4. 免 Key 交互式 Google Maps 地图（`MapView` 深色模式自动适配 + 地标联动）
+<p align="center">
+  <img src="./docs/screenshots/google-maps.jpg" alt="MapView 深色模式 Google Maps 交互地图" width="88%" />
+  <br />
+  <sub>免 API Key 直嵌 Google Maps · 深色主题自动暗黑路网 · 一键切换 <code>地图 / 卫星 / 外链</code> 与 <code>$变量</code> 地标联动</sub>
+</p>
+
+### 5. AI 伴学场景：Checkpoint 进度卡 · 交互 SVG 原理图 · 翻页闪卡 · 随堂验收
 <table>
   <tr>
     <td width="50%"><img src="./docs/screenshots/checkpoint-progress.png" alt="Checkpoint ProgressBar 学习进度卡" /></td>
@@ -100,7 +107,7 @@
   <sub>闭卷随堂验收卡：卡片式单选 + 推导输入框 + <code>@SendToChat</code> 一键交卷给 AI 批改</sub>
 </p>
 
-### 5. 原生主题右键菜单（图片直接复制 PNG 位图 / 文件直接打开定位）
+### 6. 原生主题右键菜单（图片直接复制 PNG 位图 / 文件直接打开定位）
 <table>
   <tr>
     <td width="50%" align="center"><img src="./docs/screenshots/context-menu-image.png" alt="图片原生右键菜单" /></td>
