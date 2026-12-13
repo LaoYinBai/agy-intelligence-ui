@@ -4,6 +4,7 @@ import { Renderer } from "@openuidev/react-lang";
 import type { OpenUIError } from "@openuidev/react-lang";
 import { ThemeProvider } from "@openuidev/intelligent-ui-library";
 import { agyLibrary } from "../src/library";
+import { normalizeOpenUICode } from "../src/preprocess";
 import { agyHostTheme, detectAntigravityMode } from "./host-theme";
 import {
   copyToClipboard,
@@ -160,7 +161,7 @@ function OpenUISlot({ code, isStreaming, themeMode, sourceContainer }: OpenUISlo
           darkTheme={agyHostTheme}
         >
           <Renderer
-            response={code}
+            response={normalizeOpenUICode(code)}
             library={agyLibrary}
             isStreaming={isStreaming}
             onAction={handleAction}

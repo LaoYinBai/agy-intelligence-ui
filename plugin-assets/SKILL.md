@@ -30,6 +30,7 @@ description: Render native Antigravity-themed streaming Intelligence UI blocks d
 3. Every defined identifier (except `root` and `$vars`) MUST be referenced by another statement, or it will be dropped.
 4. Mutable reactive state: `$var = defaultValue`. Components with `$binding` read/write `$var` automatically.
 5. Expressions support `+ - * / %`, `== != > < >= <=`, `&& || !`, ternary `cond ? a : b`, dot access `obj.field`, and index `arr[0]`.
+6. Quote non-ASCII / Chinese object keys in `{...}` literals (e.g. `{"旅游总花费": 2320}`), though the runtime also auto-quotes them as a safety net.
 
 ## Core Component Signatures
 

@@ -8,6 +8,7 @@ import { Renderer } from "@openuidev/react-lang";
 import type { OpenUIError } from "@openuidev/react-lang";
 import { ThemeProvider } from "@openuidev/intelligent-ui-library";
 import { agyLibrary } from "./library";
+import { normalizeOpenUICode } from "./preprocess";
 import { agyDarkTheme, agyLightTheme } from "./theme";
 import { PRESET_DEMOS } from "./presets";
 
@@ -79,7 +80,7 @@ export function AppRoot(): React.JSX.Element {
   }, []);
 
   useEffect(() => {
-    const app = new App({ name: "agy-intelligence-ui", version: "2.3.1" }, {});
+    const app = new App({ name: "agy-intelligence-ui", version: "2.3.2" }, {});
     appRef.current = app;
 
     const syncHostContext = (ctx: ReturnType<App["getHostContext"]>) => {
@@ -314,7 +315,7 @@ export function AppRoot(): React.JSX.Element {
             darkTheme={agyDarkTheme}
           >
             <Renderer
-              response={effectiveCode}
+              response={normalizeOpenUICode(effectiveCode)}
               library={agyLibrary}
               onAction={handleAction}
               onStateUpdate={handleStateUpdate}
