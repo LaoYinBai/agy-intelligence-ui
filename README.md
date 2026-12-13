@@ -1,5 +1,7 @@
 # agy-intelligence-ui
 
+> Antigravity-native frameless streaming Intelligence UI (OpenUI Lang), verified web photo galleries/lightbox, chat file right-click menu & user Markdown auto-render.
+
 面向 **Google Antigravity 2.x** 的原生主题增强插件，集三项高频体验于一身：
 
 1. **无感融入对话流的流式 Intelligence UI（OpenUI Lang 1.0）**
@@ -37,7 +39,7 @@
 ## 快速安装
 
 ```bash
-git clone <your-repo-url> agy-intelligence-ui
+git clone https://github.com/LaoYinBai/agy-intelligence-ui.git
 cd agy-intelligence-ui
 node scripts/install.mjs
 ```

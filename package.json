@@ -5,6 +5,11 @@
   "license": "MIT",
   "type": "module",
   "description": "Antigravity-native streaming Intelligence UI (OpenUI Lang), chat file right-click menu (Open / Reveal), and auto-rendered user Markdown plugin.",
+  "homepage": "https://github.com/LaoYinBai/agy-intelligence-ui#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/LaoYinBai/agy-intelligence-ui.git"
+  },
   "scripts": {
     "build:ui": "vite build",
     "build:runtime": "vite build --config vite.runtime.config.ts",
