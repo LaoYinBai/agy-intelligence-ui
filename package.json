@@ -1,0 +1,41 @@
+{
+  "name": "agy-intelligence-ui",
+  "version": "2.2.0",
+  "private": false,
+  "license": "MIT",
+  "type": "module",
+  "description": "Antigravity-native streaming Intelligence UI (OpenUI Lang), chat file right-click menu (Open / Reveal), and auto-rendered user Markdown plugin.",
+  "scripts": {
+    "build:ui": "vite build",
+    "build:runtime": "vite build --config vite.runtime.config.ts",
+    "build:server": "esbuild server/index.ts --bundle --platform=node --format=esm --target=node20 --outfile=dist/server.mjs",
+    "build": "npm run build:ui && npm run build:runtime && npm run build:server",
+    "deploy": "node scripts/deploy-plugin.mjs",
+    "install:plugin": "node scripts/install.mjs",
+    "uninstall:plugin": "node scripts/uninstall.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/ext-apps": "^2.0.4",
+    "@modelcontextprotocol/sdk": "^1.27.0",
+    "@openuidev/intelligent-ui-library": "^0.0.6",
+    "@openuidev/lang-core": "^1.1.1",
+    "@openuidev/react-lang": "^1.1.1",
+    "katex": "^0.16.44",
+    "lucide-react": "^0.562.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "react-markdown": "^10.1.0",
+    "remark-gfm": "^4.0.1",
+    "zod": "^4.3.6"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "@vitejs/plugin-react": "^4.4.1",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.8.2",
+    "vite": "^6.3.5",
+    "vite-plugin-singlefile": "^2.3.0"
+  }
+}

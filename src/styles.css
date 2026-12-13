@@ -1,0 +1,199 @@
+/* Base resets & 100% Antigravity host theme variable binding */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--color-background-primary, transparent);
+  color: var(--color-text-primary, #1f1f1f);
+  font-family: var(--font-sans, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+#root {
+  width: 100%;
+  min-height: 40px;
+}
+
+.agy-shell {
+  width: 100%;
+  padding: 12px 14px 10px;
+  background: var(--color-background-primary, transparent);
+  color: var(--color-text-primary, #1f1f1f);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.agy-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--color-border-secondary, var(--color-border-primary, rgba(128, 128, 128, 0.18)));
+}
+
+.agy-header-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.agy-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--color-ring-primary, var(--color-text-info, #4c8bf5));
+  flex-shrink: 0;
+}
+
+.agy-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text-primary, #1f1f1f);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.agy-subtitle {
+  font-size: 12px;
+  color: var(--color-text-secondary, #6b7280);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.agy-preset-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.agy-tab {
+  appearance: none;
+  border: 1px solid var(--color-border-secondary, var(--color-border-primary, rgba(128, 128, 128, 0.22)));
+  background: var(--color-background-secondary, rgba(128, 128, 128, 0.06));
+  color: var(--color-text-secondary, #6b7280);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 4px 10px;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+.agy-tab:hover {
+  background: var(--color-background-tertiary, rgba(128, 128, 128, 0.12));
+  color: var(--color-text-primary, #1f1f1f);
+}
+
+.agy-tab[data-active="true"] {
+  background: var(--color-background-info, color-mix(in srgb, var(--color-ring-primary, #4c8bf5) 14%, transparent));
+  border-color: var(--color-ring-primary, var(--color-border-info, #4c8bf5));
+  color: var(--color-text-primary, #1f1f1f);
+}
+
+.agy-canvas {
+  width: 100%;
+  min-width: 0;
+}
+
+.agy-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--color-border-secondary, var(--color-border-primary, rgba(128, 128, 128, 0.14)));
+  font-size: 11.5px;
+  color: var(--color-text-tertiary, var(--color-text-secondary, #6b7280));
+}
+
+.agy-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.agy-btn {
+  appearance: none;
+  border: 1px solid var(--color-border-secondary, var(--color-border-primary, rgba(128, 128, 128, 0.24)));
+  background: var(--color-background-secondary, rgba(128, 128, 128, 0.06));
+  color: var(--color-text-primary, #1f1f1f);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 500;
+  padding: 3px 9px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 120ms ease, border-color 120ms ease;
+}
+
+.agy-btn:hover {
+  background: var(--color-background-tertiary, rgba(128, 128, 128, 0.13));
+  border-color: var(--color-border-primary, rgba(128, 128, 128, 0.36));
+}
+
+.agy-btn-accent {
+  border-color: var(--color-ring-primary, var(--color-border-info, #4c8bf5));
+  background: var(--color-background-info, color-mix(in srgb, var(--color-ring-primary, #4c8bf5) 14%, transparent));
+  color: var(--color-text-primary, #1f1f1f);
+}
+
+.agy-code {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--color-border-secondary, var(--color-border-primary, rgba(128, 128, 128, 0.2)));
+  background: var(--color-background-secondary, rgba(128, 128, 128, 0.08));
+  color: var(--color-text-primary, #1f1f1f);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.agy-error {
+  padding: 9px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--color-border-danger, rgba(239, 68, 68, 0.35));
+  background: var(--color-background-danger, rgba(239, 68, 68, 0.1));
+  color: var(--color-text-danger, #dc2626);
+  font-size: 12px;
+}
+
+.agy-loading {
+  padding: 16px 12px;
+  color: var(--color-text-secondary, #6b7280);
+  font-size: 12.5px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.agy-toast {
+  font-size: 11.5px;
+  color: var(--color-text-success, #16a34a);
+  font-weight: 500;
+}
+
+/* Override any residual white/black surfaces inside OpenUI components to stay faithful to Antigravity host theme */
+[data-openui-intelligent-mode] {
+  color: var(--color-text-primary, inherit);
+}
