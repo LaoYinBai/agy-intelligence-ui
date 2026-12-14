@@ -203,6 +203,21 @@ export const RUNTIME_CSS = `
   pointer-events: none;
 }
 
+.agy-intel-raw-svg {
+  width: 100%;
+  border-radius: 12px;
+  padding: 12px;
+  border: 1px solid var(--card-border, var(--border, rgba(128, 128, 128, 0.2)));
+  background: var(--card, var(--secondary, rgba(128, 128, 128, 0.06)));
+  overflow: hidden;
+}
+
+.agy-intel-raw-svg svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
 .agy-intel-host img {
   cursor: zoom-in;
 }

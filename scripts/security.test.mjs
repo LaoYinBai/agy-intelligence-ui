@@ -11,6 +11,7 @@ import {
 } from "../dist/test-lib/server/security.js";
 import { fetchImageAsDataUrl } from "../dist/test-lib/server/image-search.js";
 import { normalizeOpenUICode } from "../dist/test-lib/src/preprocess.js";
+import { sanitizeRawSvg } from "../dist/test-lib/src/svg-sanitize.js";
 
 test("CDP target Origin whitelist allows only local Antigravity host pages", () => {
   assert.equal(isTrustedAntigravityTargetUrl("http://127.0.0.1:64667/c/abc"), true);
@@ -142,4 +143,16 @@ test("normalizeOpenUICode auto-quotes unquoted Unicode object keys while preserv
     normalized,
     'rows = [{year: "2025", "旅游总花费": 2320, "占比": 29, note: "中文: 不应改动"}]'
   );
+});
+
+test("sanitizeRawSvg preserves safe vector diagrams and strips XSS payloads", () => {
+  const legit = `<svg viewBox="0 0 460 200" xmlns="http://www.w3.org/2000/svg"><defs><marker id="arrE" markerWidth="8" markerHeight="8"><path d="M0,0 L8,4 L0,8 Z" fill="#3b82f6"/></marker></defs><use href="#arrE"/><line x1="10" y1="100" x2="200" y2="100" stroke="#3b82f6" marker-end="url(#arrE)"/></svg>`;
+  const safe = sanitizeRawSvg(legit);
+  assert.ok(safe && safe.includes('id="arrE"') && safe.includes('href="#arrE"') && safe.includes("marker-end"));
+
+  const xss = `<svg viewBox="0 0 100 100" onload="alert(1)"><script>alert(2)</script><foreignObject><body><img src=x onerror=alert(3)></body></foreignObject><a href="javascript:alert(4)"><circle cx="50" cy="50" r="20" onclick="alert(5)"/></a><image xlink:href="https://evil.example/x.png"/></svg>`;
+  const cleaned = sanitizeRawSvg(xss);
+  assert.ok(cleaned);
+  assert.equal(/<script|foreignObject|onload|onclick|javascript:|evil\.example/i.test(cleaned), false);
+  assert.ok(cleaned.includes("<circle"));
 });

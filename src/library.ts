@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { library as intelligentUiLibrary } from "@openuidev/intelligent-ui-library";
 import { defineAction, defineComponent } from "@openuidev/react-lang";
 import { z } from "zod";
+import { sanitizeRawSvg } from "./svg-sanitize";
 
 interface GalleryPhotoItem {
   src: string;
@@ -645,9 +646,42 @@ const MapView = defineComponent({
   },
 });
 
+const origSvgDef = (intelligentUiLibrary.components as Record<string, any>)["Svg"];
+
+const DualModeSvg = defineComponent({
+  name: "Svg",
+  description:
+    "Vector diagram supporting BOTH OpenUI shape arrays `Svg([Line(...), Circle(...), SvgText(...)], viewBox, label?)` AND sanitized raw `<svg viewBox='...'>...</svg>` markup strings.",
+  props: z.object({
+    children: z.union([z.string(), z.array(z.any())]),
+    viewBox: z.string().optional(),
+    label: z.string().optional(),
+    width: z.union([z.number(), z.string()]).optional(),
+    height: z.union([z.number(), z.string()]).optional(),
+  }),
+  component: (ctx) => {
+    const { props } = ctx;
+    if (typeof props.children === "string") {
+      const safeSvg = sanitizeRawSvg(props.children, props.viewBox);
+      if (!safeSvg) return null;
+      return React.createElement("div", {
+        className: "agy-intel-raw-svg",
+        role: "img",
+        "aria-label": props.label || "SVG 示意图",
+        dangerouslySetInnerHTML: { __html: safeSvg },
+      });
+    }
+    if (origSvgDef?.component) {
+      return React.createElement(origSvgDef.component, ctx as any);
+    }
+    return null;
+  },
+});
+
 export const agyLibrary = intelligentUiLibrary.extend({
   components: {
     add: [ProgressBar, PhotoGrid, PhotoCollage, MapView],
+    override: [DualModeSvg],
   },
   actions: {
     add: [CopyToClipboard, SendToChat],

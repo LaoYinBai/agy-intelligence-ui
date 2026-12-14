@@ -80,7 +80,7 @@ export function AppRoot(): React.JSX.Element {
   }, []);
 
   useEffect(() => {
-    const app = new App({ name: "agy-intelligence-ui", version: "2.5.0" }, {});
+    const app = new App({ name: "agy-intelligence-ui", version: "2.5.1" }, {});
     appRef.current = app;
 
     const syncHostContext = (ctx: ReturnType<App["getHostContext"]>) => {
