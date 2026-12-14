@@ -654,20 +654,22 @@ const DualModeSvg = defineComponent({
     "Vector diagram supporting BOTH OpenUI shape arrays `Svg([Line(...), Circle(...), SvgText(...)], viewBox, label?)` AND sanitized raw `<svg viewBox='...'>...</svg>` markup strings.",
   props: z.object({
     children: z.union([z.string(), z.array(z.any())]),
-    viewBox: z.string().optional(),
-    label: z.string().optional(),
+    viewBox: z.union([z.string(), z.number()]).optional(),
+    label: z.union([z.string(), z.number()]).optional(),
     width: z.union([z.number(), z.string()]).optional(),
     height: z.union([z.number(), z.string()]).optional(),
   }),
   component: (ctx) => {
     const { props } = ctx;
     if (typeof props.children === "string") {
-      const safeSvg = sanitizeRawSvg(props.children, props.viewBox);
+      const vb = typeof props.viewBox === "string" ? props.viewBox : undefined;
+      const ariaLabel = typeof props.label === "string" ? props.label : "SVG 示意图";
+      const safeSvg = sanitizeRawSvg(props.children, vb);
       if (!safeSvg) return null;
       return React.createElement("div", {
         className: "agy-intel-raw-svg",
         role: "img",
-        "aria-label": props.label || "SVG 示意图",
+        "aria-label": ariaLabel,
         dangerouslySetInnerHTML: { __html: safeSvg },
       });
     }
