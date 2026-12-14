@@ -8,7 +8,7 @@
 
 > Antigravity-native frameless streaming Intelligence UI (OpenUI Lang), verified web photo galleries & lightbox, zero-key Google Maps embed, native file/image right-click menu & user Markdown auto-render.
 
-[![Version](https://img.shields.io/badge/version-2.4.2-8b5cf6?style=flat-square)](https://github.com/LaoYinBai/agy-intelligence-ui/releases)
+[![Version](https://img.shields.io/badge/version-2.5.0-8b5cf6?style=flat-square)](https://github.com/LaoYinBai/agy-intelligence-ui/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-22c55e?style=flat-square)](./LICENSE)
 [![Node.js >= 22](https://img.shields.io/badge/node-%3E%3D22-38bdf8?style=flat-square)](https://nodejs.org/)
 [![Antigravity 2.x](https://img.shields.io/badge/Google%20Antigravity-2.x-a78bfa?style=flat-square)](#)

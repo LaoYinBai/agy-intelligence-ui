@@ -76,7 +76,10 @@ try {
     capabilities: {},
     clientInfo: { name: "smoke-test", version: "1.0.0" },
   });
-  console.log("[PASS] initialize:", JSON.stringify(init.capabilities));
+  if (typeof init.instructions !== "string" || !init.instructions.includes("search_images")) {
+    throw new Error(`Missing MCP server instructions on initialize: ${JSON.stringify(init)}`);
+  }
+  console.log("[PASS] initialize:", JSON.stringify(init.capabilities), `(instructions: ${init.instructions.length} chars)`);
 
   child.stdin.write(
     JSON.stringify({ jsonrpc: "2.0", method: "notifications/initialized" }) + "\n"

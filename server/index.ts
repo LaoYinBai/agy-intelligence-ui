@@ -45,16 +45,24 @@ function readAppHtml(): string {
   return html;
 }
 
+const SERVER_INSTRUCTIONS = [
+  "Antigravity Intelligence UI (agy-intelligence-ui) is active.",
+  "When answering city/travel/landmark/venue guides, industry/market research, data comparisons, study/tutoring explanations, or calculators/estimators, proactively interleave 1-3 compact frameless ```openui``` blocks directly between Markdown paragraphs without waiting for the user to ask by name.",
+  "For visual topics (cities, attractions, architecture, products), call `search_images` (batch `queries` up to 6) first to get verified URLs and render them with `PhotoGrid` or `PhotoCollage`, and use `MapView(query, zoom?, mode?, height?, label?)` for interactive Google Maps.",
+  "Stay plain text for short factual Q&A, greetings, code edits, debugging, and shell/git operations.",
+].join(" ");
+
 const server = new Server(
   {
     name: "agy-intelligence-ui",
-    version: "2.4.2",
+    version: "2.5.0",
   },
   {
     capabilities: {
       tools: {},
       resources: {},
     },
+    instructions: SERVER_INSTRUCTIONS,
   }
 );
 
@@ -105,7 +113,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
         name: "search_images",
         title: "Search Web Images",
         description:
-          "Search verified, real, watermark-filtered web photos (Chinese or English) for embedding into Intelligence UI PhotoGrid, PhotoCollage, or Image components. Supports a single `query` or batch `queries` (up to 6 concurrent lookups in one call). Always call this tool to get real image URLs instead of inventing URLs.",
+          "Proactively call this whenever introducing cities, travel destinations, landmarks, architecture, products, or visual topics to get verified, real, watermark-filtered web photos (Chinese or English) for embedding into Intelligence UI PhotoGrid, PhotoCollage, or Image components. Supports a single `query` or batch `queries` (up to 6 concurrent lookups in one call). Never invent image URLs.",
         inputSchema: {
           type: "object",
           properties: {
