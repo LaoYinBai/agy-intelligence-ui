@@ -66,35 +66,55 @@ function readActiveCdpPorts(): number[] {
   return Array.from(ports);
 }
 
-function handleSafeFileAction(action: string, rawPath: string): void {
-  if (typeof rawPath !== "string" || !rawPath.trim() || rawPath.length > 512) return;
-  const resolved = path.resolve(rawPath.trim());
-  if (!fs.existsSync(resolved)) return;
+function handleSafeFileAction(
+  action: string,
+  rawPath: string
+): { ok: boolean; status: "opened" | "revealed" | "downgraded" | "not_found" | "invalid" } {
+  if (typeof rawPath !== "string" || !rawPath.trim() || rawPath.length > 512) {
+    return { ok: false, status: "invalid" };
+  }
+  const cleaned = rawPath.trim().replace(/^["']+|["']+$/g, "");
+  if (!cleaned || cleaned.includes('"') || cleaned.includes("\0")) {
+    return { ok: false, status: "invalid" };
+  }
+  const resolved = path.resolve(cleaned);
+  if (!fs.existsSync(resolved)) {
+    return { ok: false, status: "not_found" };
+  }
 
   // Never directly execute potentially dangerous scripts/binaries via OS default handler;
   // downgrade `open` -> `reveal` (highlight in Explorer/Finder) for safety.
-  const effectiveAction =
-    action === "open" && isDangerousExecutablePath(resolved) ? "reveal" : action;
-
-  const opts = { detached: true, stdio: "ignore" as const, windowsHide: true };
+  const downgraded = action === "open" && isDangerousExecutablePath(resolved);
+  const effectiveAction = downgraded ? "reveal" : action;
 
   if (process.platform === "win32") {
+    // Explorer is a GUI app: windowsHide MUST be false, and `/select,"<path>"` MUST use
+    // windowsVerbatimArguments so Node doesn't wrap `/select,` itself inside quotes on paths with spaces.
+    const winOpts = {
+      detached: true,
+      stdio: "ignore" as const,
+      windowsHide: false,
+      windowsVerbatimArguments: true,
+    };
     if (effectiveAction === "reveal") {
-      // Pass `/select,"<path>"` cleanly without invoking cmd.exe
-      const child = spawn("explorer.exe", [`/select,${resolved}`], opts);
+      const child = spawn("explorer.exe", [`/select,"${resolved}"`], winOpts);
       child.unref();
+      return { ok: true, status: downgraded ? "downgraded" : "revealed" };
     } else if (effectiveAction === "open") {
-      const child = spawn("explorer.exe", [resolved], opts);
+      const child = spawn("explorer.exe", [`"${resolved}"`], winOpts);
       child.unref();
+      return { ok: true, status: "opened" };
     }
-    return;
+    return { ok: false, status: "invalid" };
   }
+
+  const opts = { detached: true, stdio: "ignore" as const, windowsHide: false };
 
   if (process.platform === "darwin") {
     const args = effectiveAction === "reveal" ? ["-R", resolved] : [resolved];
     const child = spawn("open", args, opts);
     child.unref();
-    return;
+    return { ok: true, status: downgraded ? "downgraded" : effectiveAction === "reveal" ? "revealed" : "opened" };
   }
 
   // Linux
@@ -104,6 +124,7 @@ function handleSafeFileAction(action: string, rawPath: string): void {
       : resolved;
   const child = spawn("xdg-open", [target], opts);
   child.unref();
+  return { ok: true, status: downgraded ? "downgraded" : effectiveAction === "reveal" ? "revealed" : "opened" };
 }
 
 export function startCdpBridge(resolveRuntimeJsPath: () => string): () => void {
@@ -189,7 +210,20 @@ export function startCdpBridge(resolveRuntimeJsPath: () => string): () => void {
             return;
           }
           if (payload.action === "open" || payload.action === "reveal") {
-            handleSafeFileAction(payload.action, payload.path);
+            const res = handleSafeFileAction(payload.action, payload.path);
+            const toastMsg =
+              res.status === "downgraded"
+                ? "安全提示：可执行文件已改为打开所在位置"
+                : res.status === "not_found"
+                  ? "未找到该本地文件"
+                  : null;
+            if (toastMsg) {
+              send("Runtime.evaluate", {
+                expression: `window.__agyIntelToast && window.__agyIntelToast(${JSON.stringify(toastMsg)})`,
+                awaitPromise: false,
+                returnByValue: false,
+              });
+            }
           } else if (
             payload.action === "fetch-image" &&
             typeof payload.reqId === "string" &&

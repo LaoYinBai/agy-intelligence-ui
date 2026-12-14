@@ -55,7 +55,7 @@ const SERVER_INSTRUCTIONS = [
 const server = new Server(
   {
     name: "agy-intelligence-ui",
-    version: "2.5.2",
+    version: "2.5.3",
   },
   {
     capabilities: {

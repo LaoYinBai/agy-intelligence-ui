@@ -108,7 +108,7 @@ function decodeFileUriToPath(uri: string): string | null {
   try {
     const clean = uri.split("#")[0].split("?")[0];
     if (!/^file:\/\//i.test(clean)) return null;
-    let p = decodeURIComponent(clean.replace(/^file:\/\//i, ""));
+    let p = decodeURIComponent(clean.replace(/^file:\/\/(?:localhost)?/i, ""));
     if (/^\/[A-Za-z]:\//.test(p)) {
       p = p.slice(1).replace(/\//g, "\\");
     } else if (/^[A-Za-z]:\//.test(p)) {
@@ -124,11 +124,13 @@ function looksLikeLocalPath(raw: string): string | null {
   const s = raw.trim().replace(/^["'`(<[]+|["'`>)\],;。，]+$/g, "");
   if (!s || s.length > 320 || /\r|\n/.test(s)) return null;
   if (/^file:\/\//i.test(s)) return decodeFileUriToPath(s);
-  if (/^[A-Za-z]:[\\/][^<>:"|?*]+$/.test(s)) {
-    return s.split("#")[0].replace(/\//g, "\\");
+  // Strip trailing :line or :line:col or #L10-L20
+  const stripped = s.split("#")[0].replace(/:\d+(?::\d+)?$/, "");
+  if (/^[A-Za-z]:[\\/][^<>:"|?*]+$/.test(stripped)) {
+    return stripped.replace(/\//g, "\\");
   }
-  if (/^\/(?:Users|home|opt|etc|var|tmp|mnt|Volumes|Applications|Library)\/[^\s]+$/.test(s)) {
-    return s.split("#")[0];
+  if (/^\/(?:Users|home|opt|etc|var|tmp|mnt|Volumes|Applications|Library)\/[^\s]+$/.test(stripped)) {
+    return stripped;
   }
   return null;
 }
@@ -274,9 +276,11 @@ export function installFileContextMenu(): () => void {
   document.addEventListener("mousedown", onPointerDown, true);
   document.addEventListener("keydown", onKeyDown, true);
   window.addEventListener("scroll", onScroll, true);
+  (window as any).__agyIntelToast = showFloatingToast;
 
   return () => {
     closeContextMenu();
+    delete (window as any).__agyIntelToast;
     if (activeToast) {
       activeToast.remove();
       activeToast = null;
